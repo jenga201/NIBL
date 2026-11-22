@@ -5,7 +5,7 @@ group: NIBL
 status: active
 stack: [docker-compose, java-21, php-8.5, mysql-8]
 hosts: [hetzner]
-docs: [.github/instructions/ARCHITECTURE.md, .github/instructions/DOCKER.md, NIBL/README.md, Notes/Nibl_Docker_Run_Commands.md]
+docs: [.github/instructions/ARCHITECTURE.md, .github/instructions/DOCKER.md, NIBL/README.md]
 related: [nibl/niblirc, nibl/nibl.co.uk, nibl/niblmysql]
 keywords: [production, hetzner, my-bridge, deployment, link-env]
 revision: 6b94ff35810bf6894c201697426aa4bb91cdeebc
