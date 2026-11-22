@@ -1,0 +1,24 @@
+---
+id: nibl/nibl.co.uk
+name: nibl.co.uk
+group: NIBL
+status: active
+stack: [php-8.5, laravel-13, blade, tailwind, vite, apache]
+hosts: [hetzner]
+docs: [.github/instructions/LARAVEL.md, .github/instructions/RESTFUL.md, .github/instructions/REACT.md]
+related: [nibl/niblmysql]
+keywords: [website, latest releases, livewire, reverb, json api, alt skin, no-js]
+revision: a320e43cfb368a94bdc6dcbfb0fc7c112ffa27b5
+reviewed: 2026-11-22
+---
+
+Public website, container `niblcouk`. The "Latest releases" home table
+live-updates via Laravel Reverb + Livewire (echo listeners need the leading dot
+with `broadcastAs`; Reverb app id/key must be URL-safe hex). JS and no-JS views
+are split twins — every modern view has a full `_no_js` counterpart (duplication
+is deliberate; keep the pattern). JSON API lives under `/nibl/*` (RESTFUL.md).
+"nibl alt" = the legacy skin; its UI styling must match nibl main. Junk
+crawler/scraper bots are restricted; the download FAQ recommends ZoiteChat.
+PHPUnit tests target SQLite and cannot run in the stock Docker image;
+Playwright E2E lives in `tests/e2e/`. Local dev routes through the swag reverse
+proxy. Vite "use client" warnings are benign.
