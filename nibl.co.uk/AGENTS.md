@@ -5,11 +5,11 @@ group: NIBL
 status: active
 stack: [php-8.5, laravel-13, blade, tailwind, vite, apache]
 hosts: [hetzner]
-docs: [.github/instructions/LARAVEL.md, .github/instructions/RESTFUL.md, .github/instructions/REACT.md]
+docs: [Notes/KnowledgeBackup/LARAVEL.md, Notes/KnowledgeBackup/RESTFUL.md, Notes/KnowledgeBackup/REACT.md]
 related: [nibl/niblmysql]
 keywords: [website, latest releases, livewire, reverb, json api, alt skin, no-js]
 revision: a320e43cfb368a94bdc6dcbfb0fc7c112ffa27b5
-reviewed: 2026-11-22
+reviewed: 2026-12-13
 ---
 
 Public website, container `niblcouk`. The "Latest releases" home table

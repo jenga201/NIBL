@@ -121,7 +121,7 @@ them locally and never commit or paste them wholesale.
 cache — never volumes, tagged images, or running containers), then prints
 `docker system df` again so you can see what was reclaimed. It targets the
 production host only; the local development host is governed by
-`.github/instructions/DOCKER.md`, not by this script.
+`Notes/KnowledgeBackup/DOCKER.md`, not by this script.
 
 ## SQL
 
