@@ -200,9 +200,11 @@ chown -R 1000:1000 data/niblmysql data/meilisearch logs/niblmysql
 docker network ls --format '{{.Name}}' | grep -qx my-bridge \
   || docker network create -d bridge my-bridge
 
-# Pull floating registry images (mysql/swag/meilisearch/redis) to their latest
-# tag before rebuilding build-based services (whose `--pull` refreshes bases).
-docker compose pull < /dev/null
+# Pull only the services that come FROM a registry (mysql/swag/meilisearch/redis).
+# niblirc and niblcouk are build-based — `build --pull` refreshes their base images
+# below; pulling them here hits Docker Hub where they do not exist and fails the
+# whole step (2026-12-18).
+docker compose pull --ignore-pull-failures mysql swag meilisearch redis < /dev/null
 
 docker compose build --pull < /dev/null
 
