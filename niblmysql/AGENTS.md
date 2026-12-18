@@ -8,8 +8,8 @@ hosts: [hetzner]
 docs: [Notes/KnowledgeBackup/CODE.md]
 related: [nibl/niblirc, nibl/nibl.co.uk]
 keywords: [database, schema, shared backend, db users]
-revision: 435df634d42f75238451eeb4fb656f0f39002908
-reviewed: 2026-12-13
+revision: a7335dda064aaf11d41272a5616ccb87ce729100
+reviewed: 2026-12-14
 ---
 
 Common MySQL 8 back end (container `niblmysql`) shared by `nibl/niblirc` and

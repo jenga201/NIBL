@@ -8,8 +8,8 @@ hosts: [hetzner]
 docs: [Notes/KnowledgeBackup/ARCHITECTURE.md, Notes/KnowledgeBackup/DOCKER.md, Notes/KnowledgeBackup/NIBL/README.md]
 related: [nibl/niblirc, nibl/nibl.co.uk, nibl/niblmysql]
 keywords: [production, hetzner, my-bridge, deployment, link-env]
-revision: 8fef64f6cf8db6b9246f3118ed03157176971808
-reviewed: 2026-12-13
+revision: a7335dda064aaf11d41272a5616ccb87ce729100
+reviewed: 2026-12-14
 ---
 
 Single git repo (remote `git@github.com:jenga201/NIBL.git`, branch `main` —

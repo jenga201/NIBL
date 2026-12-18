@@ -8,8 +8,8 @@ hosts: [hetzner]
 docs: [Notes/KnowledgeBackup/JAVA.md, Notes/KnowledgeBackup/DINOGA.md]
 related: [nibl/niblmysql, irc/dcc-protocol, irc/iroffer-dinoga]
 keywords: [irc bot, ooinuza, xdcc, pack listings, dcc, dedupe]
-revision: 13aecdba8f85cc1beac24eead814c8d5398bc8b5
-reviewed: 2026-12-13
+revision: a7335dda064aaf11d41272a5616ccb87ce729100
+reviewed: 2026-12-14
 ---
 
 "Ooinuza" IRC bot for `#nibl`: collects XDCC pack listings into MySQL and

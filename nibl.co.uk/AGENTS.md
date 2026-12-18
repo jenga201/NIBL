@@ -8,8 +8,8 @@ hosts: [hetzner]
 docs: [Notes/KnowledgeBackup/LARAVEL.md, Notes/KnowledgeBackup/RESTFUL.md, Notes/KnowledgeBackup/REACT.md]
 related: [nibl/niblmysql]
 keywords: [website, latest releases, livewire, reverb, json api, alt skin, no-js]
-revision: a320e43cfb368a94bdc6dcbfb0fc7c112ffa27b5
-reviewed: 2026-12-13
+revision: a7335dda064aaf11d41272a5616ccb87ce729100
+reviewed: 2026-12-14
 ---
 
 Public website, container `niblcouk`. The "Latest releases" home table
