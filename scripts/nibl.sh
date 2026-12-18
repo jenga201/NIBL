@@ -204,7 +204,7 @@ docker network ls --format '{{.Name}}' | grep -qx my-bridge \
 # niblirc and niblcouk are build-based — `build --pull` refreshes their base images
 # below; pulling them here hits Docker Hub where they do not exist and fails the
 # whole step (2026-12-18).
-docker compose pull --ignore-pull-failures mysql swag meilisearch redis < /dev/null
+docker compose pull --ignore-pull-failures niblmysql swag meilisearch redis < /dev/null
 
 docker compose build --pull < /dev/null
 
