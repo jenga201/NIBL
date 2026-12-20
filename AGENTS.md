@@ -5,7 +5,7 @@ group: NIBL
 status: active
 stack: [docker-compose, java-21, php-8.5, mysql-8]
 hosts: [hetzner]
-docs: [Notes/KnowledgeBackup/ARCHITECTURE.md, Notes/KnowledgeBackup/DOCKER.md, Notes/KnowledgeBackup/NIBL/README.md]
+docs: [architecture, docker, nibl/readme]
 related: [nibl/niblirc, nibl/nibl.co.uk, nibl/niblmysql]
 keywords: [production, hetzner, my-bridge, deployment, link-env]
 revision: a7335dda064aaf11d41272a5616ccb87ce729100
@@ -20,4 +20,4 @@ into each project by `scripts/link-env.sh`. All building and running happens in
 Docker on the external `my-bridge` network — never on the host. Deep docs from
 the knowledge store: `knowledge_get('architecture')` (design),
 `knowledge_get('docker')` (commands), `knowledge_get('code')` (conventions);
-snapshots in `Notes/KnowledgeBackup/`.
+snapshots in ``.

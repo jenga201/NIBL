@@ -5,7 +5,7 @@ group: NIBL
 status: active
 stack: [php-8.5, laravel-13, blade, tailwind, vite, apache]
 hosts: [hetzner]
-docs: [Notes/KnowledgeBackup/LARAVEL.md, Notes/KnowledgeBackup/RESTFUL.md, Notes/KnowledgeBackup/REACT.md]
+docs: [laravel, restful, react]
 related: [nibl/niblmysql]
 keywords: [website, latest releases, livewire, reverb, json api, alt skin, no-js]
 revision: a7335dda064aaf11d41272a5616ccb87ce729100
