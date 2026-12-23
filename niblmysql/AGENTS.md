@@ -14,5 +14,5 @@ reviewed: 2026-12-14
 
 Common MySQL 8 back end (container `niblmysql`) shared by `nibl/niblirc` and
 `nibl/nibl.co.uk`: schema and migration SQL scripts. DB user provisioning and
-secrets conventions: `knowledge_get('code')` (snapshot: `code.md`). A schema-cleanup plan lives
+secrets conventions: `knowledge_get('code')`. A schema-cleanup plan lives
 in `Plans/NIBL-NIBLIRC-SCHEMA-CLEANUP/`.
