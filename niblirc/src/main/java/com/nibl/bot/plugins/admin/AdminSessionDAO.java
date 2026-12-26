@@ -1,12 +1,11 @@
 package com.nibl.bot.plugins.admin;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.LinkedList;
-
-import org.pircbotx.User;
 
 import com.nibl.bot.Bot;
 import com.nibl.bot.dao.DataAccessObject;
@@ -23,7 +22,7 @@ public class AdminSessionDAO extends DataAccessObject {
         if (!tableExists("bot_admins")) {
             try (Connection connection = getConnection();
                  Statement statement = connection.createStatement()) {
-                statement.execute("CREATE TABLE IF NOT EXISTS `bot_admins` (`user_name` varchar(30) NOT NULL,`password` char(32) NOT NULL,`access` smallint unsigned NOT NULL, PRIMARY KEY  (`user_name`)) ENGINE=InnoDB;");
+                statement.execute("CREATE TABLE IF NOT EXISTS `bot_admins` (`user_name` varchar(30) NOT NULL,`password` varchar(255) NOT NULL,`access` smallint unsigned NOT NULL, PRIMARY KEY  (`user_name`)) ENGINE=InnoDB;");
             } catch (SQLException e) {
                 _myBot.getLogger().error("createTables", e);
             }
@@ -41,44 +40,47 @@ public class AdminSessionDAO extends DataAccessObject {
         }
     }
 
+    /** @param info "user password level" */
     public String addAdmin(String info) {
-        String[] stuff = info.split(" ");
-        String output = "";
-        try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append("insert into bot_admins (user_name,password,access) values ('");
-            sb.append(stuff[1].toLowerCase() + "'," + "MD5('" + stuff[2] + "')," + stuff[3] + ")");
-            sb.append(" on duplicate key update ******'");
-            sb.append(stuff[2] + "'), access = " + stuff[3] + ";");
-            statement.executeUpdate(sb.toString());
-            output = "Added " + stuff[1] + " with access level " + stuff[3];
-            updateCurrentBotUsers();
-        } catch (SQLException e) {
-            output = "invalid syntax";
+        String[] parts = info.trim().split("\\s+");
+        if (parts.length != 3 || !parts[2].matches("\\d|10")) {
+            return "Usage: adduser [user] [pw] [level 0-10]";
         }
-        return output;
+        String userName = parts[0].toLowerCase();
+        int access = Integer.parseInt(parts[2]);
+        String hash = PasswordHasher.hash(parts[1]);
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "insert into bot_admins (user_name, password, access) values (?, ?, ?)"
+                             + " on duplicate key update password = ?, access = ?")) {
+            statement.setString(1, userName);
+            statement.setString(2, hash);
+            statement.setInt(3, access);
+            statement.setString(4, hash);
+            statement.setInt(5, access);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            _myBot.getLogger().error("addAdmin", e);
+            return "Could not add " + userName;
+        }
+        updateCurrentBotUsers();
+        return "Added " + userName + " with access level " + access;
     }
 
     public String delAdmin(String user) {
-        String output = "";
+        String userName = user.trim().toLowerCase();
+        int affectedRows;
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append("DELETE FROM ooinuza.bot_admins WHERE user_name = '" + user + "' AND user_name != 'jenga' AND user_name != 'sirus' LIMIT 1");
-            int affectedRows = statement.executeUpdate(sb.toString());
-            if (affectedRows == 1) {
-                output = "Deleted " + user;
-            } else if (affectedRows > 1) {
-                output = "Error: affected rows " + affectedRows;
-            } else {
-                output = "Unknown user: " + user;
-            }
-            updateCurrentBotUsers();
+             PreparedStatement statement = connection.prepareStatement(
+                     "delete from bot_admins where user_name = ? and user_name not in ('jenga', 'sirus')")) {
+            statement.setString(1, userName);
+            affectedRows = statement.executeUpdate();
         } catch (SQLException e) {
-            output = "invalid syntax";
+            _myBot.getLogger().error("delAdmin", e);
+            return "Could not delete " + userName;
         }
-        return output;
+        updateCurrentBotUsers();
+        return (affectedRows == 1 ? "Deleted " : "Unknown user: ") + userName;
     }
 
     public String setAdminLogLevel(String loglevel, String username) {
@@ -91,51 +93,54 @@ public class AdminSessionDAO extends DataAccessObject {
             return "Log level must be either 0, 1, 2, or 3!";
         }
 
-        String output = "";
+        int affectedRows;
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append("UPDATE ooinuza.bot_admins SET loglevel = '" + loglevel + "' WHERE user_name = '" + username + "' LIMIT 1");
-            int affectedRows = statement.executeUpdate(sb.toString());
-            if (affectedRows == 1) {
-                output = "Updated log level to " + loglevel;
-            } else if (affectedRows > 1) {
-                output = "Error: affected rows " + affectedRows;
-            } else {
-                output = "Unknown user: " + username;
-            }
-            updateCurrentBotUsers();
+             PreparedStatement statement = connection.prepareStatement(
+                     "update bot_admins set loglevel = ? where user_name = ?")) {
+            statement.setInt(1, Integer.parseInt(loglevel));
+            statement.setString(2, username.toLowerCase());
+            affectedRows = statement.executeUpdate();
         } catch (SQLException e) {
-            output = "invalid syntax";
+            _myBot.getLogger().error("setAdminLogLevel", e);
+            return "Could not update the log level";
         }
-        return output;
+        updateCurrentBotUsers();
+        return affectedRows == 1 ? "Updated log level to " + loglevel : "Unknown user: " + username;
     }
 
     public String changePass(String pw, String username) {
-        String output = "";
-        try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append("update bot_admins set ******'" + pw + "')");
-            sb.append(" where user_name='" + username.toLowerCase() + "';");
-            statement.executeUpdate(sb.toString());
-            output = "Updated " + username + " with new password";
-            updateCurrentBotUsers();
-        } catch (SQLException e) {
-            output = "invalid syntax";
+        String userName = username.toLowerCase();
+        if (pw.isBlank()) {
+            return "The new password is empty";
         }
-        return output;
+        String current = getPasswordHash(userName);
+        if (current == null) {
+            return "Unknown user: " + username;
+        }
+        if (PasswordHasher.verify(pw, current)) {
+            return "The new password must differ from the current one";
+        }
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "update bot_admins set password = ? where user_name = ?")) {
+            statement.setString(1, PasswordHasher.hash(pw));
+            statement.setString(2, userName);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            _myBot.getLogger().error("changePass", e);
+            return "Could not change the password";
+        }
+        return "Updated " + username + " with new password";
     }
 
     public void updateCurrentBotUsers() {
         try (Connection connection = getConnection();
              Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("select * from bot_admins;");
+            ResultSet rs = statement.executeQuery("select user_name, access, loglevel from bot_admins");
             LinkedList<BotUser> admins = new LinkedList<BotUser>();
             while (rs.next()) {
                 BotUser admin = new BotUser();
                 admin.setUserName(rs.getString("user_name"));
-                admin.setPassword(rs.getString("password"));
                 admin.setAccessLevel(rs.getInt("access"));
                 admin.setLogLevel(rs.getInt("loglevel"));
                 admins.add(admin);
@@ -146,12 +151,14 @@ public class AdminSessionDAO extends DataAccessObject {
         }
     }
 
-    public Integer getAccessLevel(String user, String password) {
+    public int getAccessLevel(String nick) {
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("select * from bot_admins where user_name = '" + user + "' AND password = MD5('" + password + "');");
-            if (rs.next()) {
-                return rs.getInt(3);
+             PreparedStatement statement = connection.prepareStatement("select access from bot_admins where user_name = ?")) {
+            statement.setString(1, nick.toLowerCase());
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
             }
         } catch (SQLException e) {
             _myBot.getLogger().error("getAccessLevel", e);
@@ -159,28 +166,33 @@ public class AdminSessionDAO extends DataAccessObject {
         return -1;
     }
 
-    public Integer getAccessLevel(User user) {
-        try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("select * from bot_admins where user_name = '" + user.getNick().toLowerCase() + "'");
-            if (rs.next()) {
-                return rs.getInt(3);
-            }
-        } catch (SQLException e) {
-            _myBot.getLogger().error("getAccessLevel", e);
-        }
-        return -1;
+    public boolean authorizeUser(String nick, String password) {
+        String stored = getPasswordHash(nick);
+        return stored != null && PasswordHasher.verify(password, stored);
     }
 
-    public Boolean authorizeUser(User user, String password) {
+    /**
+     * True while the account still has an unsalted MD5 hash. Such a hash gives
+     * no real protection, so the owner has to choose a new password.
+     */
+    public boolean mustChangePassword(String nick) {
+        String stored = getPasswordHash(nick);
+        return stored == null || PasswordHasher.isLegacy(stored);
+    }
+
+    private String getPasswordHash(String nick) {
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("select * from bot_admins where user_name = '" + user.getNick().toLowerCase() + "' AND password = MD5('" + password + "');");
-            return (rs.next());
+             PreparedStatement statement = connection.prepareStatement("select password from bot_admins where user_name = ?")) {
+            statement.setString(1, nick.toLowerCase());
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString(1);
+                }
+            }
         } catch (SQLException e) {
-            _myBot.getLogger().error("authorizeUser", e);
+            _myBot.getLogger().error("getPasswordHash", e);
         }
-        return false;
+        return null;
     }
 
 }

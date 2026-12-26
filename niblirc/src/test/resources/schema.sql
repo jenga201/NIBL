@@ -49,3 +49,11 @@ CREATE TABLE IF NOT EXISTS updatepacklist_packs (
   PRIMARY KEY (id),
   CONSTRAINT updatepacklist_packs_bot_number UNIQUE (bot_id, number)
 );
+
+CREATE TABLE IF NOT EXISTS bot_admins (
+  user_name VARCHAR(30) NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  access SMALLINT NOT NULL,
+  loglevel SMALLINT DEFAULT 0,
+  PRIMARY KEY (user_name)
+);

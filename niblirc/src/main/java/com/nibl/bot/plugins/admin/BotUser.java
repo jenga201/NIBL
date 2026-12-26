@@ -3,7 +3,6 @@ package com.nibl.bot.plugins.admin;
 public class BotUser {
 
     private String userName;
-    private String password;
     private Integer accessLevel;
     private Integer logLevel;
 
@@ -17,14 +16,6 @@ public class BotUser {
 
     public void setUserName(String userName) {
         this.userName = userName;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public Integer getAccessLevel() {

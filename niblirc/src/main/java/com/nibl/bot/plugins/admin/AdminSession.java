@@ -17,12 +17,16 @@ import com.nibl.bot.service.Service;
 
 public class AdminSession extends BotExtend implements Runnable {
 
+    private static final String CHANGE_PASSWORD_NOTICE =
+            "Your password is stored in an old, unsafe format. Choose a new one first: password [new_pass]";
+
     SendChat _session;
     User _user;
     BotUser _botUser;
     String _password;
     AdminSessionDAO _adminDAO;
     int _accessLevel;
+    boolean _mustChangePassword;
 
     /*
      * Access Levels:
@@ -120,6 +124,8 @@ public class AdminSession extends BotExtend implements Runnable {
 
         if (input.toLowerCase().equals("quit")) {
             return false;
+        } else if (_mustChangePassword && !input.toLowerCase().startsWith("password ")) {
+            _session.sendLine(CHANGE_PASSWORD_NOTICE);
         } else if (input.toLowerCase().equals("help")) {
             help();
         } else if (input.toLowerCase().startsWith("jump")) {
@@ -136,10 +142,11 @@ public class AdminSession extends BotExtend implements Runnable {
             manage(input.substring(7), session);
         } else if (input.toLowerCase().startsWith("password ")) {
             _session.sendLine(_adminDAO.changePass(input.substring(9), _user.getNick()));
+            _mustChangePassword = _adminDAO.mustChangePassword(_user.getNick());
         } else if (input.toLowerCase().startsWith("adduser ") && _accessLevel >= 9) {
-            _session.sendLine(_adminDAO.addAdmin(input.substring(7)));
+            _session.sendLine(_adminDAO.addAdmin(input.substring(8)));
         } else if (input.toLowerCase().startsWith("deluser ") && _accessLevel >= 9) {
-            _session.sendLine(_adminDAO.delAdmin(input.substring(7)));
+            _session.sendLine(_adminDAO.delAdmin(input.substring(8)));
         } else if (input.toLowerCase().startsWith("loglevel ")) {
             _session.sendLine(_adminDAO.setAdminLogLevel(input.substring(9), _user.getNick()));
         } else if (input.toLowerCase().equals("kill bot") && _accessLevel >= 10) {
@@ -151,6 +158,12 @@ public class AdminSession extends BotExtend implements Runnable {
             _session.sendLine("Unknown Command. Please Try Again.");
         }
         return true;
+    }
+
+    /** Hides the passwords in a command, because the log goes to disk and to other admins. */
+    static String maskPasswords(String input) {
+        return input.replaceFirst("(?i)^(password\\s).*", "$1<hidden>")
+                .replaceFirst("(?i)^(adduser\\s+\\S+\\s+)\\S+", "$1<hidden>");
     }
 
     public SendChat getIRCSession() {
@@ -170,12 +183,13 @@ public class AdminSession extends BotExtend implements Runnable {
                 _password = _session.readLine();
             }
 
-            if (!_adminDAO.authorizeUser(_user, _password)) {
+            if (!_adminDAO.authorizeUser(_user.getNick(), _password)) {
                 _session.sendLine("Incorrect password");
                 return;
             }
 
-            _accessLevel = _adminDAO.getAccessLevel(_user);
+            _accessLevel = _adminDAO.getAccessLevel(_user.getNick());
+            _mustChangePassword = _adminDAO.mustChangePassword(_user.getNick());
 
             try {
                 _myBot.getLogger().info(_user.getNick() + " " + _user.getLogin() + "@" + _user.getHostmask() + " Logged in to admin.");
@@ -183,14 +197,18 @@ public class AdminSession extends BotExtend implements Runnable {
                 _session = _user.send().dccChat();
 
                 _session.sendLine(Colors.UNDERLINE + Colors.BROWN + "Welcome to " + _myBot.getProperty("bot_name"));
-                help();
+                if (_mustChangePassword) {
+                    _session.sendLine(CHANGE_PASSWORD_NOTICE);
+                } else {
+                    help();
+                }
                 boolean done = false;
                 do {
                     _session.sendLine("What can I do for you today?");
                     String input = _session.readLine();
                     if (input == null)
                         input = "quit";
-                    _myBot.getLogger().info(_user.getNick() + " " + _user.getLogin() + "@" + _user.getHostmask() + ": " + input);
+                    _myBot.getLogger().info(_user.getNick() + " " + _user.getLogin() + "@" + _user.getHostmask() + ": " + maskPasswords(input));
                     done = process(input, _session);
                 } while (done);
                 _session.sendLine("Connection Closed.");
