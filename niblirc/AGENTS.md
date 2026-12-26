@@ -1,21 +1,14 @@
----
-id: nibl/niblirc
-name: niblirc (Ooinuza)
-group: NIBL
-status: active
-stack: [java-21, maven, pircbotx, mysql]
-hosts: [hetzner]
-docs: [java, dinoga]
-related: [nibl/niblmysql, irc/dcc-protocol, irc/iroffer-dinoga]
-keywords: [irc bot, ooinuza, xdcc, pack listings, dcc, dedupe]
-revision: a7335dda064aaf11d41272a5616ccb87ce729100
-reviewed: 2026-12-14
----
+# AGENTS.md — niblirc
 
-"Ooinuza" IRC bot for `#nibl`: collects XDCC pack listings into MySQL and
-handles DCC. Container `ooinuza`. Duplicate pack filenames are deduped on
-ingest (keep the largest). Java conventions: `knowledge_get('java')`.
-Parts of the `irc/dcc-protocol` specs (XDCC/SXDCC/DCC/SDCC) will eventually
-land here for production; `irc/iroffer-dinoga` is the Go proving ground.
-IDE note: this directory is the only IntelliJ Java module (`niblirc`) with a
-JDK, so `search_symbol`/inspections work here and nowhere else in PHP/Python.
+The IRC bot "Ooinuza" for `#nibl`: Java 21, Maven, PircBotX, MySQL. Container `niblirc`.
+How to run and test it: [README.md](README.md).
+
+- `docker compose build niblirc` compiles the code and runs the tests. It must pass.
+- Tests use H2 with invented data. Never point a test at a real database or IRC network.
+- Do not start the bot to try a change: it joins the live network.
+- When a pack list repeats a file name, the bot keeps the largest pack.
+- After a real change to a pack list, the bot updates `last_processed`. The website uses it
+  to decide what to index again.
+- The bot does not own the database schema. Change it in the migrations of `nibl.co.uk`.
+- The DCC and XDCC wire formats are described in
+  [dcc-protocol](https://github.com/jenga201/dcc-protocol).

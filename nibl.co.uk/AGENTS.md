@@ -1,24 +1,15 @@
----
-id: nibl/nibl.co.uk
-name: nibl.co.uk
-group: NIBL
-status: active
-stack: [php-8.5, laravel-13, blade, tailwind, vite, apache]
-hosts: [hetzner]
-docs: [laravel, restful, react]
-related: [nibl/niblmysql]
-keywords: [website, latest releases, livewire, reverb, json api, alt skin, no-js]
-revision: a7335dda064aaf11d41272a5616ccb87ce729100
-reviewed: 2026-12-14
----
+# AGENTS.md — nibl.co.uk
 
-Public website, container `niblcouk`. The "Latest releases" home table
-live-updates via Laravel Reverb + Livewire (echo listeners need the leading dot
-with `broadcastAs`; Reverb app id/key must be URL-safe hex). JS and no-JS views
-are split twins — every modern view has a full `_no_js` counterpart (duplication
-is deliberate; keep the pattern). JSON API lives under `/nibl/*` (RESTFUL.md).
-"nibl alt" = the legacy skin; its UI styling must match nibl main. Junk
-crawler/scraper bots are restricted; the download FAQ recommends ZoiteChat.
-PHPUnit tests target SQLite and cannot run in the stock Docker image;
-Playwright E2E lives in `tests/e2e/`. Local dev routes through the swag reverse
-proxy. Vite "use client" warnings are benign.
+The public website: PHP 8.5, Laravel 13, Blade, Livewire, Tailwind 4, Vite, Apache.
+Container `niblcouk`. Build, API, tests and known traps: [README.md](README.md).
+
+- The JSON API is under `/api` (`routes/api.php`). Other programs use it: keep paths and
+  response formats compatible.
+- Every modern view has a full `_no_js` twin. Change both. The duplication is deliberate.
+- "nibl alt" is the old look in `resources/views/legacy/`. A change to the modern site does
+  not have to reach it, but it must keep working.
+- Offline and informative bots are hidden everywhere. Use `Bot::active()` or `Bot::listable()`.
+- An event with `broadcastAs()` needs a leading dot in its Echo listener.
+- `REVERB_APP_ID` and `REVERB_APP_KEY` must be URL-safe. Use hex.
+- The runtime image cannot run PHPUnit. Use the command in the README.
+- Vite warnings about "use client" are harmless.

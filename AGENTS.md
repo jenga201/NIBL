@@ -1,23 +1,31 @@
----
-id: nibl/stack
-name: NIBL production stack
-group: NIBL
-status: active
-stack: [docker-compose, java-21, php-8.5, mysql-8]
-hosts: [hetzner]
-docs: [architecture, docker, nibl/readme]
-related: [nibl/niblirc, nibl/nibl.co.uk, nibl/niblmysql]
-keywords: [production, hetzner, my-bridge, deployment, link-env]
-revision: a7335dda064aaf11d41272a5616ccb87ce729100
-reviewed: 2026-12-14
----
+# AGENTS.md
 
-Single git repo (remote `git@github.com:jenga201/NIBL.git`, branch `main` —
-`develop` is stale and fully merged, ignore it) covering the production NIBL
-stack on one Hetzner Linux VM: `niblirc/`, `nibl.co.uk/`, `niblmysql/`,
-`scripts/`, `docker-compose.yml`, and the shared git-ignored `.env` symlinked
-into each project by `scripts/link-env.sh`. All building and running happens in
-Docker on the external `my-bridge` network — never on the host. Deep docs from
-the knowledge store: `knowledge_get('architecture')` (design),
-`knowledge_get('docker')` (commands), `knowledge_get('code')` (conventions);
-snapshots in ``.
+Guidance for AI agents and new contributors. What each part is and how to run it is in
+the README files; read the one for the part you change.
+
+| Part | What it is | Read |
+|---|---|---|
+| whole stack | Docker Compose stack for nibl.co.uk | [README.md](README.md) |
+| `nibl.co.uk/` | Laravel website and JSON API | [README](nibl.co.uk/README.md), [AGENTS](nibl.co.uk/AGENTS.md) |
+| `niblirc/` | Java IRC bot | [README](niblirc/README.md), [AGENTS](niblirc/AGENTS.md) |
+| `niblmysql/` | MySQL back end | [README](niblmysql/README.md), [AGENTS](niblmysql/AGENTS.md) |
+| `scripts/` | production management and local development | [README](scripts/README.md) |
+
+## Data flow
+
+1. `niblirc` collects bots and packs from IRC and writes them to MySQL.
+2. `niblscheduler` runs `meilisearch:sync` every minute and re-indexes the bots that changed.
+3. `nibl.co.uk` reads pack pages and search from Meilisearch. MySQL is the system of record.
+4. `swag` ends TLS and passes requests to the website.
+
+## Rules
+
+- Build, run and test in Docker only. Do not use PHP, Composer, Node, Java or Maven from the host.
+- All secrets come from the one `.env` at the repo root. Never read, print or commit it.
+  Document every new variable in `.env.example`, without a real value.
+- Never put a password, key or token in a committed file, a config file or a README.
+- Pass each service only the variables it needs. Keep root credentials out of the app containers.
+- The database schema belongs to the Laravel migrations in `nibl.co.uk/database/migrations`.
+- `main` is the production branch.
+- Update the README of a part in the same change as its code.
+- Keep these files free of anything that exists on one person's machine only.

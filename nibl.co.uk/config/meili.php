@@ -7,8 +7,8 @@ return [
     | Meilisearch read model
     |--------------------------------------------------------------------------
     |
-    | When enabled, the pack search/sort endpoints are served from Meilisearch
-    | (see Plans/NIBL-MEILISEARCH/plan.md). When disabled, they fall back to the
+    | When enabled, the pack search/sort endpoints are served from Meilisearch.
+    | When disabled, they fall back to the
     | Eloquent path so tests and non-Meili environments keep working unchanged.
     |
     */
