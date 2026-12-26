@@ -66,7 +66,7 @@ Add `-f`/`--force` to skip confirmation prompts.
 
 ## Bot list
 
-`updatepacklist_bots.sql` keeps the XDCC bots and pack list links from 2022-10-14, so they
+`updatepacklist_bots.sql` keeps the XDCC bots and pack list links from 2026-12-26, so they
 do not have to be configured again. Import it after the migrations, from the repo root. It
 adds missing bots and does not change bots that are already there:
 
