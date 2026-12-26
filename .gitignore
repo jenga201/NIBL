@@ -63,7 +63,6 @@ data/swag/nginx/*
 data/swag/nginx/proxy-confs/*
 !data/swag/nginx/proxy-confs/nibl.co.uk.subdomain.conf
 !data/swag/nginx/proxy-confs/www.nibl.co.uk.subdomain.conf
-!data/swag/nginx/proxy-confs/dev.nibl.co.uk.subdomain.conf
 
 # ============================================================================
 # Legacy runtime dirs from the pre-monorepo layout (kept until migrated/removed)
