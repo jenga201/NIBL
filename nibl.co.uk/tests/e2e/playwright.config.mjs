@@ -7,10 +7,10 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'https://dev.nibl.co.uk',
-    // Local dev uses a mkcert-signed cert; the CI/browser context should not
-    // fail on it.
-    ignoreHTTPSErrors: true,
+    baseURL: 'https://nibl.local.koaen.com',
+    // Nginx Proxy Manager serves a valid certificate for the dev address, so
+    // certificate errors are real failures.
+    ignoreHTTPSErrors: false,
     headless: true,
     viewport: { width: 1280, height: 900 },
   },

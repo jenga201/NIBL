@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import mysql from 'mysql2/promise';
 
-const SITE = 'https://dev.nibl.co.uk';
+const SITE = 'https://nibl.local.koaen.com';
 const BOT_ID = 1026; // Gattsu
 
 function connectionConfig() {
