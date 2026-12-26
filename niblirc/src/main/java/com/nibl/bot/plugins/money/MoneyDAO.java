@@ -1,6 +1,7 @@
 package com.nibl.bot.plugins.money;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -43,8 +44,11 @@ public class MoneyDAO extends DataAccessObject {
 
     public void add(User user, Channel channel) {
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("SELECT amount,today_flag from nibl_money where user_name='" + user.getNick().toLowerCase() + "';");
+             PreparedStatement select = connection.prepareStatement("SELECT amount, today_flag from nibl_money where user_name = ?");
+             PreparedStatement save = connection.prepareStatement(
+                     "INSERT INTO nibl_money (user_name, amount, today_flag) values (?, ?, 1) ON DUPLICATE KEY UPDATE amount = ?, today_flag = 1")) {
+            select.setString(1, user.getNick().toLowerCase());
+            ResultSet rs = select.executeQuery();
             int amount = 0;
             if (rs.next()) {
                 amount = rs.getInt(1);
@@ -59,11 +63,10 @@ public class MoneyDAO extends DataAccessObject {
             Random rand = new Random();
             int newAmount = rand.nextInt(100);
 
-            StringBuilder sb = new StringBuilder();
-            sb.append("INSERT INTO nibl_money(user_name,amount,today_flag) values (");
-            sb.append("'" + user.getNick() + "'," + (amount + newAmount) + ",1) ON DUPLICATE KEY ");
-            sb.append("UPDATE amount=" + (amount + newAmount) + ", today_flag=1;");
-            statement.execute(sb.toString());
+            save.setString(1, user.getNick());
+            save.setInt(2, amount + newAmount);
+            save.setInt(3, amount + newAmount);
+            save.executeUpdate();
             _myBot.sendMessageFair(channel.getName(), "You get $" + newAmount + " , your total is $" + (amount + newAmount));
         } catch (SQLException e) {
             _myBot.getLogger().error("SQL error in !money add", e);
@@ -83,8 +86,9 @@ public class MoneyDAO extends DataAccessObject {
         int amount;
         String output = "";
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("SELECT amount from nibl_money where user_name='" + username + "';");
+             PreparedStatement statement = connection.prepareStatement("SELECT amount from nibl_money where user_name = ?")) {
+            statement.setString(1, username);
+            ResultSet rs = statement.executeQuery();
             rs.next();
             amount = rs.getInt(1);
             output = username + ", You have $" + amount;
@@ -125,14 +129,10 @@ public class MoneyDAO extends DataAccessObject {
         int amount = Integer.parseInt(info.split(" ")[1]);
         String output = "";
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append("update nibl_money set amount=");
-            sb.append(amount);
-            sb.append(" + (select amount from (select * from nibl_money) as x where user_name='");
-            sb.append(username);
-            sb.append("') where user_name='" + username + "';");
-            statement.executeUpdate(sb.toString());
+             PreparedStatement statement = connection.prepareStatement("update nibl_money set amount = amount + ? where user_name = ?")) {
+            statement.setInt(1, amount);
+            statement.setString(2, username);
+            statement.executeUpdate();
             output = "Gave " + username + " $" + amount;
         } catch (SQLException e) {
             output = "invalid syntax";
@@ -145,14 +145,10 @@ public class MoneyDAO extends DataAccessObject {
         int amount = Integer.parseInt(info.split(" ")[1]);
         String output = "";
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append("update nibl_money set amount=");
-            sb.append("(select amount from (select * from nibl_money) as x where user_name='");
-            sb.append(username);
-            sb.append("') - ");
-            sb.append(amount + " where user_name='" + username + "';");
-            statement.executeUpdate(sb.toString());
+             PreparedStatement statement = connection.prepareStatement("update nibl_money set amount = amount - ? where user_name = ?")) {
+            statement.setInt(1, amount);
+            statement.setString(2, username);
+            statement.executeUpdate();
             output = "Took $" + amount + " from " + username;
         } catch (SQLException e) {
             output = "invalid syntax";

@@ -1,9 +1,9 @@
 package com.nibl.bot.plugins.rules;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.LinkedHashMap;
 
 import com.nibl.bot.Bot;
@@ -26,8 +26,9 @@ public class RulesDAO extends DataAccessObject {
     public LinkedHashMap<Integer, String> getChannelRules(String channel) {
         LinkedHashMap<Integer, String> rules = new LinkedHashMap<Integer, String>();
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("SELECT number, rule FROM rules WHERE channel = '" + channel.toLowerCase() + "'");
+             PreparedStatement statement = connection.prepareStatement("SELECT number, rule FROM rules WHERE channel = ?")) {
+            statement.setString(1, channel.toLowerCase());
+            ResultSet rs = statement.executeQuery();
             while (rs.next()) {
                 rules.put(rs.getInt("number"), rs.getString("rule"));
             }

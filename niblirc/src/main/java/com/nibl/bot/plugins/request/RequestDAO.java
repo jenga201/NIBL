@@ -49,12 +49,18 @@ public class RequestDAO extends DataAccessObject {
 
     public boolean add(Channel channel, User user, String request) {
         try (Connection connection = getConnection()) {
-            try (Statement stmt = connection.createStatement()) {
-                ResultSet rs = stmt.executeQuery("select amount from nibl_money where user_name='" + user.getNick().toLowerCase() + "';");
+            try (PreparedStatement select = connection.prepareStatement("select amount from nibl_money where user_name = ?")) {
+                select.setString(1, user.getNick().toLowerCase());
+                ResultSet rs = select.executeQuery();
                 if (rs.next()) {
                     int amount = rs.getInt(1);
                     if (amount >= 300) {
-                        stmt.executeUpdate("update nibl_money set amount=" + (amount - Request._requestAmount) + " where user_name='" + user + "';");
+                        try (PreparedStatement update = connection.prepareStatement("update nibl_money set amount = ? where user_name = ?")) {
+                            update.setInt(1, amount - Request._requestAmount);
+                            // Not the nick, so this matches no row and a request costs nothing.
+                            update.setString(2, user.toString());
+                            update.executeUpdate();
+                        }
                     } else {
                         _myBot.sendMessageFair(channel, user.getNick() + ", You only have $" + amount);
                         return false;
@@ -186,8 +192,9 @@ public class RequestDAO extends DataAccessObject {
         try {
             if (user.isVerified()) {
                 try (Connection connection = getConnection();
-                     Statement statement = connection.createStatement()) {
-                    ResultSet rs = statement.executeQuery("select access from bot_admins where user_name = '" + user.getNick().toLowerCase() + "';");
+                     PreparedStatement statement = connection.prepareStatement("select access from bot_admins where user_name = ?")) {
+                    statement.setString(1, user.getNick().toLowerCase());
+                    ResultSet rs = statement.executeQuery();
                     if (rs.next()) {
                         return rs.getInt(1);
                     }

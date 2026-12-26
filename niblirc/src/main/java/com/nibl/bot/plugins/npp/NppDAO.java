@@ -1,10 +1,12 @@
 package com.nibl.bot.plugins.npp;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Random;
+import java.util.Set;
 
 import org.pircbotx.Channel;
 import org.pircbotx.Colors;
@@ -14,6 +16,9 @@ import com.nibl.bot.Bot;
 import com.nibl.bot.dao.DataAccessObject;
 
 public class NppDAO extends DataAccessObject {
+
+    /** Column names cannot be SQL parameters, so only these are accepted. */
+    private static final Set<String> COLUMNS = Set.of("npts", "loli", "shta", "trap", "moeh", "cows", "peng");
 
     public NppDAO(Bot myBot) {
         super(myBot);
@@ -46,10 +51,13 @@ public class NppDAO extends DataAccessObject {
      * passed
      */
     public void add(User user, Channel channel, String type) {
-        try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
+        try (Connection connection = getConnection()) {
             if (!type.equalsIgnoreCase("all")) {
-                ResultSet rs = statement.executeQuery("SELECT " + type + "," + type.substring(0, 1) + "_flag from nibl_npp where user_name='" + user.getNick() + "';");
+                String column = column(type);
+                String flagColumn = column.charAt(0) + "_flag";
+                PreparedStatement select = connection.prepareStatement("SELECT " + column + ", " + flagColumn + " from nibl_npp where user_name = ?");
+                select.setString(1, user.getNick());
+                ResultSet rs = select.executeQuery();
                 int amount = 0;
                 if (rs.next()) {
                     amount = rs.getInt(1);
@@ -72,13 +80,15 @@ public class NppDAO extends DataAccessObject {
                     newAmount = rand.nextInt(10);
                 }
 
-                StringBuilder sb = new StringBuilder();
-                sb.append("INSERT INTO nibl_npp (user_name, " + type + ", " + type.substring(0, 1) + "_flag) values (");
-                sb.append("'" + user.getNick() + "'," + (amount + newAmount) + ",1) ON DUPLICATE KEY ");
-                sb.append("UPDATE " + type + "=" + (amount + newAmount) + ", " + type.substring(0, 1) + "_flag=1;");
-                statement.execute(sb.toString());
+                try (PreparedStatement save = connection.prepareStatement("INSERT INTO nibl_npp (user_name, " + column + ", " + flagColumn
+                        + ") values (?, ?, 1) ON DUPLICATE KEY UPDATE " + column + " = ?, " + flagColumn + " = 1")) {
+                    save.setString(1, user.getNick());
+                    save.setInt(2, amount + newAmount);
+                    save.setInt(3, amount + newAmount);
+                    save.executeUpdate();
+                }
 
-                sb = new StringBuilder();
+                StringBuilder sb = new StringBuilder();
                 sb.append(Colors.OLIVE + user.getNick() + Colors.NORMAL + " obtained " + Colors.TEAL + newAmount + " ");
                 sb.append(Colors.NORMAL + type + " today. " + Colors.OLIVE + user.getNick() + Colors.NORMAL);
                 sb.append(" has a total of " + Colors.TEAL + (amount + newAmount) + Colors.NORMAL);
@@ -89,7 +99,9 @@ public class NppDAO extends DataAccessObject {
                 int[] flag = new int[5];
                 int[] value = new int[7];
                 boolean allSet = true;
-                ResultSet rs = statement.executeQuery("SELECT n_flag, l_flag, s_flag, t_flag, m_flag, npts, loli, shta, trap, moeh, cows, peng from nibl_npp where user_name='" + user.getNick() + "';");
+                PreparedStatement select = connection.prepareStatement("SELECT n_flag, l_flag, s_flag, t_flag, m_flag, npts, loli, shta, trap, moeh, cows, peng from nibl_npp where user_name = ?");
+                select.setString(1, user.getNick());
+                ResultSet rs = select.executeQuery();
                 if (rs.next()) {
                     for (int i = 0; i < 5; i++) {
                         flag[i] = rs.getInt(i + 1);
@@ -130,7 +142,7 @@ public class NppDAO extends DataAccessObject {
 
                 StringBuilder sb = new StringBuilder();
                 sb.append("INSERT INTO nibl_npp (user_name,npts,loli,shta,trap,moeh,n_flag,l_flag,s_flag,t_flag,m_flag) values (");
-                sb.append("'" + user.getNick() + "',");
+                sb.append("?,");
                 for (int i = 0; i < 5; i++) {
                     sb.append(value[i] + newVal[i] + ",");
                 }
@@ -144,12 +156,12 @@ public class NppDAO extends DataAccessObject {
                     sb.append(",cows=" + (value[5] + newVal[5]));
                 }
                 if (newVal[6] != 0) {
-                    if (newVal[5] != 0) {
-                        sb.append(",");
-                    }
-                    sb.append("peng=" + (value[6] + newVal[6]));
+                    sb.append(",peng=" + (value[6] + newVal[6]));
                 }
-                statement.execute(sb.toString());
+                try (PreparedStatement save = connection.prepareStatement(sb.toString())) {
+                    save.setString(1, user.getNick());
+                    save.executeUpdate();
+                }
 
                 sb = new StringBuilder();
                 sb.append(Colors.OLIVE + user.getNick() + Colors.NORMAL + " obtained " + Colors.TEAL + newVal[0] + Colors.NORMAL + " nibl points, ");
@@ -176,6 +188,13 @@ public class NppDAO extends DataAccessObject {
         } catch (SQLException e) {
             _myBot.getLogger().error("SQL error in nibl++/child trigger", e);
         }
+    }
+
+    private static String column(String type) {
+        if (!COLUMNS.contains(type)) {
+            throw new IllegalArgumentException("Unknown nibl++ type: " + type);
+        }
+        return type;
     }
 
     private int mapping(int i) {
@@ -209,15 +228,16 @@ public class NppDAO extends DataAccessObject {
     public String checkType(String username, String type) {
         int amount;
         String output = "";
+        String columns = type.equals("all") ? "npts, loli, shta, trap, moeh, cows, peng" : column(type);
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
+             PreparedStatement statement = connection.prepareStatement("SELECT " + columns + " from nibl_npp where user_name = ?")) {
+            statement.setString(1, username);
+            ResultSet rs = statement.executeQuery();
             if (!type.equals("all")) {
-                ResultSet rs = statement.executeQuery("SELECT " + type + " from nibl_npp where user_name='" + username + "';");
                 rs.next();
                 amount = rs.getInt(1);
                 output = Colors.OLIVE + username + Colors.NORMAL + " has " + Colors.TEAL + amount + Colors.NORMAL + " " + type + ".";
             } else {
-                ResultSet rs = statement.executeQuery("SELECT npts,loli,shta,trap,moeh,cows,peng from nibl_npp where user_name='" + username + "';");
                 rs.next();
                 StringBuilder sb = new StringBuilder();
                 sb.append(Colors.OLIVE + username + Colors.NORMAL + " has " + Colors.TEAL + rs.getInt(1) + Colors.NORMAL + " nibl points, ");
@@ -237,7 +257,7 @@ public class NppDAO extends DataAccessObject {
         String output = "";
         try (Connection connection = getConnection();
              Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("SELECT user_name," + type + " from nibl_npp ORDER BY " + type + " DESC LIMIT 10;");
+            ResultSet rs = statement.executeQuery("SELECT user_name, " + column(type) + " from nibl_npp ORDER BY " + column(type) + " DESC LIMIT 10");
             while (rs.next()) {
                 sb.append(Colors.OLIVE + rs.getString(1) + Colors.NORMAL + " has " + Colors.TEAL + rs.getInt(2) + Colors.NORMAL + " " + type + ", ");
             }
@@ -254,14 +274,10 @@ public class NppDAO extends DataAccessObject {
         int amount = Integer.parseInt(info.split(" ")[1]);
         String output = "";
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append("update nibl_npp set " + type + "=");
-            sb.append(amount);
-            sb.append(" + (select " + type + " from (select * from nibl_npp) as x where user_name='");
-            sb.append(username);
-            sb.append("') where user_name='" + username + "';");
-            statement.executeUpdate(sb.toString());
+             PreparedStatement statement = connection.prepareStatement("update nibl_npp set " + column(type) + " = " + column(type) + " + ? where user_name = ?")) {
+            statement.setInt(1, amount);
+            statement.setString(2, username);
+            statement.executeUpdate();
             output = "Gave " + username + " " + amount + " " + type;
         } catch (SQLException e) {
             output = "invalid syntax";
@@ -274,14 +290,10 @@ public class NppDAO extends DataAccessObject {
         int amount = Integer.parseInt(info.split(" ")[1]);
         String output = "";
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append("update nibl_npp set " + type + "=");
-            sb.append("(select " + type + " from (select * from nibl_npp) as x where user_name='");
-            sb.append(username);
-            sb.append("') - ");
-            sb.append(amount + " where user_name='" + username + "';");
-            statement.executeUpdate(sb.toString());
+             PreparedStatement statement = connection.prepareStatement("update nibl_npp set " + column(type) + " = " + column(type) + " - ? where user_name = ?")) {
+            statement.setInt(1, amount);
+            statement.setString(2, username);
+            statement.executeUpdate();
             output = "Took " + amount + " " + type + " from " + username;
         } catch (SQLException e) {
             output = "invalid syntax";

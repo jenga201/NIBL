@@ -88,9 +88,9 @@ public class UpdatePackListDAO extends DataAccessObject {
 
     public AbstractDistroBot getBotFromDatabase(String botName) {
         try (Connection connection = getConnection();
-             Statement stmt = connection.createStatement()) {
-            String query = "select * from " + _BOTS_TABLE + " where LOWER(`name`) = LOWER('" + botName + "')";
-            ResultSet rs = stmt.executeQuery(query);
+             PreparedStatement stmt = connection.prepareStatement("select * from " + _BOTS_TABLE + " where LOWER(`name`) = LOWER(?)")) {
+            stmt.setString(1, botName);
+            ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
                 return buildDistroBot(rs);
             }
@@ -271,7 +271,8 @@ public class UpdatePackListDAO extends DataAccessObject {
                 pstmt.executeUpdate();
             }
 
-            try (PreparedStatement pstmt = connection.prepareStatement("SELECT * FROM " + _BOTS_TABLE + " WHERE name = '" + bot.getName() + "';")) {
+            try (PreparedStatement pstmt = connection.prepareStatement("SELECT * FROM " + _BOTS_TABLE + " WHERE name = ?")) {
+                pstmt.setString(1, bot.getName());
                 ResultSet rs = pstmt.executeQuery();
                 if (rs.next()) {
                     bot.setId(rs.getInt(1));
@@ -344,8 +345,9 @@ public class UpdatePackListDAO extends DataAccessObject {
 
     public void deleteBot(String botName) {
         try (Connection connection = getConnection();
-             Statement stmt = connection.createStatement()) {
-            stmt.executeUpdate("delete from " + _BOTS_TABLE + " where LOWER(`name`) = '" + botName.toLowerCase() + "'");
+             PreparedStatement stmt = connection.prepareStatement("delete from " + _BOTS_TABLE + " where LOWER(`name`) = LOWER(?)")) {
+            stmt.setString(1, botName);
+            stmt.executeUpdate();
         } catch (SQLException e) {
             _myBot.getLogger().error("deleteBot", e);
         }

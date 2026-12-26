@@ -1,6 +1,7 @@
 package com.nibl.bot.plugins.scheduler;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -51,9 +52,9 @@ public class SchedulerDAO extends DataAccessObject {
 
     public Date getTime(Command command, int scheduleNumber) {
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            ResultSet rs = statement.executeQuery("SELECT * FROM `schedules` WHERE `commandName` = '"
-                    + command.getName() + "_" + scheduleNumber + "';");
+             PreparedStatement statement = connection.prepareStatement("SELECT * FROM `schedules` WHERE `commandName` = ?")) {
+            statement.setString(1, command.getName() + "_" + scheduleNumber);
+            ResultSet rs = statement.executeQuery();
             if (rs.next()) {
                 DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
                 try {
@@ -71,10 +72,9 @@ public class SchedulerDAO extends DataAccessObject {
 
     public void setTime(Command command, int scheduleNumber) {
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            String commandName = command.getName() + "_" + scheduleNumber;
-            statement.execute("INSERT INTO `schedules` (commandName) VALUES ('" + commandName
-                    + "') ON DUPLICATE KEY UPDATE `lastRun` = CURRENT_TIMESTAMP;");
+             PreparedStatement statement = connection.prepareStatement("INSERT INTO `schedules` (commandName) VALUES (?) ON DUPLICATE KEY UPDATE `lastRun` = CURRENT_TIMESTAMP")) {
+            statement.setString(1, command.getName() + "_" + scheduleNumber);
+            statement.executeUpdate();
         } catch (SQLException e) {
             _myBot.getLogger().error("setTime", e);
         }

@@ -1,9 +1,9 @@
 package com.nibl.bot.plugins.roulette;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 import org.pircbotx.User;
 
@@ -28,8 +28,9 @@ public class RouletteDAO extends DataAccessObject {
         try {
             if (user.isVerified()) {
                 try (Connection connection = getConnection();
-                     Statement statement = connection.createStatement()) {
-                    ResultSet rs = statement.executeQuery("select access from bot_admins where user_name = '" + user.getNick().toLowerCase() + "';");
+                     PreparedStatement statement = connection.prepareStatement("select access from bot_admins where user_name = ?")) {
+                    statement.setString(1, user.getNick().toLowerCase());
+                    ResultSet rs = statement.executeQuery();
                     if (rs.next()) {
                         return rs.getInt(1);
                     }

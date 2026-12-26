@@ -89,10 +89,10 @@ public class AnidbDAO extends DataAccessObject {
 
     public Object[] findAidTotalAndSeriesName(String term, Integer moveForward) throws SQLException {
         try (Connection connection = getConnection();
-             Statement statement = connection.createStatement()) {
-            String sql = "select distinct id from anidb where title like '%" + term.trim().replaceAll(" ", "%")
-                    + "%' order by id;";
-            ResultSet rs = statement.executeQuery(sql);
+             PreparedStatement ids = connection.prepareStatement("select distinct id from anidb where title like ? order by id");
+             PreparedStatement title = connection.prepareStatement("select title from anidb where id = ?")) {
+            ids.setString(1, "%" + term.trim().replaceAll(" ", "%") + "%");
+            ResultSet rs = ids.executeQuery();
             int total = 0;
 
             for (int i = 0; i <= moveForward; i++) {
@@ -106,8 +106,8 @@ public class AnidbDAO extends DataAccessObject {
                 total++;
             }
 
-            sql = "select title from anidb where id=" + aid + ";";
-            rs = statement.executeQuery(sql);
+            title.setInt(1, aid);
+            rs = title.executeQuery();
             rs.next();
             String seriesName = rs.getString(1);
             return new Object[]{aid, total, seriesName};

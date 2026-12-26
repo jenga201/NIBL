@@ -57,3 +57,60 @@ CREATE TABLE IF NOT EXISTS bot_admins (
   loglevel SMALLINT DEFAULT 0,
   PRIMARY KEY (user_name)
 );
+
+CREATE TABLE IF NOT EXISTS nibl_money (
+  user_name VARCHAR(30) NOT NULL,
+  amount INT NOT NULL,
+  today_flag TINYINT NOT NULL,
+  PRIMARY KEY (user_name)
+);
+
+CREATE TABLE IF NOT EXISTS nibl_npp (
+  user_name VARCHAR(30) NOT NULL,
+  npts INT NOT NULL DEFAULT 0,
+  loli INT NOT NULL DEFAULT 0,
+  shta INT NOT NULL DEFAULT 0,
+  trap INT NOT NULL DEFAULT 0,
+  moeh INT NOT NULL DEFAULT 0,
+  cows INT NOT NULL DEFAULT 0,
+  peng INT NOT NULL DEFAULT 0,
+  n_flag TINYINT NOT NULL DEFAULT 0,
+  l_flag TINYINT NOT NULL DEFAULT 0,
+  s_flag TINYINT NOT NULL DEFAULT 0,
+  t_flag TINYINT NOT NULL DEFAULT 0,
+  m_flag TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_name)
+);
+
+CREATE TABLE IF NOT EXISTS requests (
+  id INT NOT NULL AUTO_INCREMENT,
+  in_channel VARCHAR(20),
+  made_by VARCHAR(20),
+  made_date DATETIME,
+  request VARCHAR(100),
+  status_id TINYINT,
+  filled_by VARCHAR(20),
+  filled_date DATETIME,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS anidb (
+  id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  type VARCHAR(300),
+  lang VARCHAR(300)
+);
+
+CREATE TABLE IF NOT EXISTS rules (
+  id INT NOT NULL AUTO_INCREMENT,
+  channel VARCHAR(255) NOT NULL,
+  number INT NOT NULL,
+  rule TEXT NOT NULL,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS schedules (
+  commandName VARCHAR(50) NOT NULL,
+  lastRun TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (commandName)
+);
