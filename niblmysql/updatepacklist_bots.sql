@@ -779,6 +779,7 @@ VALUES
   (1023,'whachutalkinbout','xdcc send -1','XDCC','unknown',0,'2025-01-25 14:56:07','2025-01-25 14:41:07',0,1,0,1),
   (1024,'Fulminata|Experiment','xdcc send list','XDCC',NULL,1,'2026-02-21 18:12:47','2026-02-21 18:12:47',0,1,0,1),
   (1025,'xXCapybaraXxz','xdcc send -1','XDCC',NULL,0,'2026-04-18 23:15:55','2026-04-18 23:15:55',0,1,0,0),
+  (1026,'Gattsu','https://gattsu.koaen.com/','HTTP',NULL,1,'2026-04-19 02:35:42','2026-11-09 17:41:13',0,1,0,1),
   (1027,'zabDoss|antiques','xdcc send -1','XDCC',NULL,1,'2026-07-03 21:07:17','2026-07-03 21:07:17',0,1,0,1),
   (1028,'Saizen|XDCC','https://saizen-xdcc.whatelsedoyouneed.fyi','HTTP','OwnerNick mailto:user@example.com',1,'2026-10-19 18:07:07','2026-10-19 18:07:07',0,1,0,1),
   (1029,'Orphan|XDCC','https://orphan-xdcc.whatelsedoyouneed.fyi','HTTP','OwnerNick mailto:user@example.com',1,'2026-10-19 18:07:08','2026-10-19 18:07:08',0,1,0,1);
