@@ -77,6 +77,17 @@ It runs `composer update` and `npm install --package-lock-only` in throw-away Do
 
 Every modern page has two files: `name.blade.php` and `name_no_js.blade.php`. A controller picks one with `$this->jsView('name', $data)`. The repeated markup is on purpose: two simple files instead of one file with conditions. The old look has no such pairs.
 
+## Screen sizes and browsers
+
+| Topic | Rule |
+|---|---|
+| Pack lists | Below 1024 pixels each pack is a card, above it a table row. The CSS for this is one block at the end of `resources/css/app.css`. It needs the `pack-*` classes on the cells, in Blade and in React |
+| Filenames | They wrap. Never cut them: a touch screen shows no tooltip |
+| Phone menu | Shown below 1024 pixels. Its logo goes to the home page. Only the desktop logo switches to the old look |
+| Oldest browsers | Chrome 100, Firefox 100, Safari 15.4, set in `vite.config.js`. Lightning CSS writes fallbacks for the colors of Tailwind 4 |
+| Scripts | `app.js` is on every page (menu, theme), `home.js` on the home page (live updates), `packlist.tsx` on search and bot pages |
+| Cache | Files in `/build/assets/` are kept for one year. Their names change with every build |
+
 ## Live updates on the home page
 
 The sync job runs every minute. When packs changed, it sends `PacksUpdated` through Reverb, and the table "Latest releases" loads again.
@@ -108,11 +119,12 @@ docker run --rm -e APP_ENV=testing -e APP_KEY=base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM
 - It tests the last commit, not uncommitted changes. The key above is a test value.
 - Create the `var` folders before `package:discover`, or it fails.
 - The cookies `nibl_view`, `nibl_js` and `theme` are not encrypted. In a test use `withUnencryptedCookie`.
-- The browser test in `tests/e2e/` needs a running development site. Set its address in `playwright.config.mjs` and `live-updates.spec.mjs`.
+- `tests/e2e/screen-sizes.spec.mjs` checks that all pack lists fit, from 320 to 1920 pixels. Run it after a layout change.
+- The browser tests in `tests/e2e/` need a running development site. Set its address in `playwright.config.mjs` and `live-updates.spec.mjs`.
 
 ## Development
 
-1. Frontend: edit `resources/js/app.js`, `resources/css/app.css`, or the Blade views in `resources/views/`, then `bash scripts/start-dev.sh` from the repo root — assets recompile during the image build.
+1. Frontend: edit `resources/js/`, `resources/css/app.css`, or the Blade views in `resources/views/`, then `bash scripts/start-dev.sh` from the repo root — assets recompile during the image build.
 2. Routes are in `routes/web.php` (HTML pages) and `routes/api.php` (`/api` JSON API); controllers in `app/Http/Controllers/`. Bots and packs are read through the Eloquent models in `app/Models/`; domain logic (`app/Domain/`, `app/Infrastructure/`) is wired up in `app/Providers/AppServiceProvider.php`.
 3. Health check: `GET /up`.
 4. Code quality: `composer format` (Laravel Pint) and `composer psalm` require the dev dependencies that the runtime image omits (`--no-dev`). Run them in a one-off container when needed:

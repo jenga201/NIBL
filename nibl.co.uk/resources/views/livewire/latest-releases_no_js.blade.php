@@ -3,8 +3,8 @@
         <h2 class="font-bold text-2xl">Latest releases</h2>
     </div>
 
-    <div class="my-4 bg-white p-0 dark:bg-gray-800 overflow-x-auto">
-        <table class="border-collapse table-fixed w-full bg-white table-striped relative shadow-sm dark:bg-gray-800">
+    <div class="my-4 bg-white p-0 dark:bg-gray-800">
+        <table class="pack-table border-collapse table-fixed w-full bg-white relative shadow-sm dark:bg-gray-800">
             <colgroup>
                 <col style="width: 200px" />
                 <col style="width: 80px" />
@@ -24,15 +24,15 @@
             <tbody>
             @foreach ($latest as $pack)
             <tr class="text-left hover:bg-gray-100 dark:hover:bg-gray-700">
-                <td class="border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">
+                <td class="pack-bot border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">
                     <a href="/bots/{{ $pack->getBot()->getName() }}" class="block truncate hover:underline" title="{{ $pack->getBot() }}">{{ $pack->getBot() }}</a>
                 </td>
-                <td class="border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">{{ $pack->getNumber() }}</td>
-                <td class="border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">{{ $pack->getSizeReadable() }}</td>
-                <td class="border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700 overflow-hidden">
-                    <span class="block truncate" title="{{ $pack->getName() }}">{{ $pack->getName() }}</span>
+                <td class="pack-number border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">{{ $pack->getNumber() }}</td>
+                <td class="pack-size border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">{{ $pack->getSizeReadable() }}</td>
+                <td class="pack-name border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">
+                    <span class="block wrap-anywhere">{{ $pack->getName() }}</span>
                 </td>
-                <td class="border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">
+                <td class="pack-command border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700">
                     <input type="text" readonly
                            value="/msg {{ $pack->getBot()->getName() }} xdcc send #{{ $pack->getNumber() }}"
                            aria-label="XDCC command"

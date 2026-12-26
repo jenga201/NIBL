@@ -28,6 +28,14 @@ function SortIndicator({ direction }: { direction: false | 'asc' | 'desc' }) {
     );
 }
 
+const CELL_CLASSES: Record<string, string> = {
+    bot_name: 'pack-bot',
+    number: 'pack-number',
+    sizekbits: 'pack-size',
+    name: 'pack-name',
+    actions: 'pack-actions',
+};
+
 function columnWidth(id: string): number | undefined {
     switch (id) {
         case 'bot_name':
@@ -61,8 +69,8 @@ export function DataTable({ data, columns, sort, onSortChange }: Props) {
     };
 
     return (
-        <div className="my-4 bg-white p-0 dark:bg-gray-800 overflow-x-auto">
-            <table className="border-collapse w-full table-fixed bg-white relative shadow-sm dark:bg-gray-800">
+        <div className="my-4 bg-white p-0 dark:bg-gray-800">
+            <table className="pack-table border-collapse w-full table-fixed bg-white relative shadow-sm dark:bg-gray-800">
                 <colgroup>
                     {columns.map((column) => {
                         const width = columnWidth(column.id ?? '');
@@ -107,7 +115,10 @@ export function DataTable({ data, columns, sort, onSortChange }: Props) {
                     {table.getRowModel().rows.map((row) => (
                         <tr key={row.id} className="text-left hover:bg-gray-100 dark:hover:bg-gray-700">
                             {row.getVisibleCells().map((cell) => (
-                                <td key={cell.id} className="border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700 overflow-hidden">
+                                <td
+                                    key={cell.id}
+                                    className={`${CELL_CLASSES[cell.column.id] ?? ''} border-dashed border-t border-gray-200 px-3 py-2 dark:border-gray-700`}
+                                >
                                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                 </td>
                             ))}

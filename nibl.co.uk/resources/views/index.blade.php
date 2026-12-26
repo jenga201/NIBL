@@ -4,6 +4,22 @@
 
 @section('header', 'Home')
 
+@section('scripts')
+    @php
+        $reverbApp = config('reverb.apps.apps.0');
+        $reverbConfig = [
+            'key' => $reverbApp['key'],
+            'host' => $reverbApp['options']['host'],
+            'port' => (int) $reverbApp['options']['port'],
+            'scheme' => $reverbApp['options']['scheme'],
+        ];
+    @endphp
+    <script>
+        window.niblReverb = @json($reverbConfig);
+    </script>
+    @vite(['resources/js/home.js'])
+@endsection
+
 @section('content')
     @if (null !== $news)
         @if ($news->isLongContext())
@@ -12,7 +28,7 @@
                     <span title="{{ $news->getCreatedBy() }}" class="text-white font-bold dark:text-indigo-100">News</span>
                     <span class="text-white ml-auto dark:text-indigo-100">{{ $news->getPublishedAt()->format('d/m/Y') }}</span>
                 </div>
-                <div class="text-gray-900 px-3 py-2 dark:text-gray-100 mb-2">
+                <div class="site-news text-gray-900 px-3 py-2 dark:text-gray-100 mb-2">
                     {!! $news->getContext() !!}
                     <p class="mt-2"><em>~{{ $news->getCreatedBy() }}</em></p>
                 </div>
@@ -33,7 +49,7 @@
             If you want to browse our indexes go to <a class="text-indigo-900 underline dark:text-indigo-300" href="/bots">bots</a> tab.
         </p>
         <h3 class="font-bold text-xl">Quick search</h3>
-        <form action="/search" class="w-full mt-2 h-10 pl-3 pr-2 bg-white border rounded-sm flex justify-between items-center relative dark:bg-gray-900 dark:border-gray-900" method="GET">
+        <form action="/search" class="search-box w-full mt-2 h-11 pl-3 pr-2 bg-white border rounded-sm flex justify-between items-center relative dark:bg-gray-900 dark:border-gray-900" method="GET">
             <label for="search" class="sr-only">Search input</label>
             <input type="search"
                    name="query"
@@ -41,9 +57,9 @@
                    placeholder="Type your text here"
                    minlength="3"
                    maxlength="250"
-                   class="appearance-none w-full outline-hidden focus:outline active:outline-hidden dark:bg-gray-900"
+                   class="appearance-none w-full outline-hidden dark:bg-gray-900"
             />
-            <button type="submit" class="ml-1 outline-hidden focus:outline-hidden active:outline-hidden">
+            <button type="submit" class="ml-1 p-1">
                 <span class="sr-only">Search button</span>
                 <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                      viewBox="0 0 24 24" class="w-6 h-6">

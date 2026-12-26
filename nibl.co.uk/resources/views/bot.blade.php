@@ -4,8 +4,12 @@
 
 @section('header', 'Bot ' . $bot->getName())
 
+@section('scripts')
+    @vite(['resources/js/packlist.tsx'])
+@endsection
+
 @section('content')
-    <div class="flex justify-between">
+    <div class="flex flex-wrap justify-between gap-x-4">
         <div>
             <span class="font-bold text-lg">{{ $bot->getPackSize() }}</span>&nbsp;<span class="text-sm">packs</span>
         </div>

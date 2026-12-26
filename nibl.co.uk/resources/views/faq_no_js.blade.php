@@ -12,7 +12,7 @@
 
             <div class="divide-y divide-solid divide-gray-200 border-t border-solid border-gray-200 dark:divide-gray-700 dark:border-gray-700">
                 <div class="py-3 first:pt-0 last:pb-0">
-                    <h4 class="font-semibold">IRC clients</h4>
+                    <h2 class="font-semibold">IRC clients</h2>
                     <div class="overflow-x-auto">
                         <table class="mt-1 w-full text-left text-sm">
                             <tbody class="divide-y divide-solid divide-gray-200 dark:divide-gray-700">
@@ -56,29 +56,29 @@
                 </div>
 
                 <div class="py-3 first:pt-0 last:pb-0">
-                    <h4 class="font-semibold">Connection details</h4>
+                    <h2 class="font-semibold">Connection details</h2>
                     <ul class="mt-1 list-inside list-disc space-y-1">
                         <li><span class="font-semibold">Network:</span> Rizon</li>
                         <li><span class="font-semibold">Server:</span> <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-900">irc.rizon.net</code></li>
                         <li><span class="font-semibold">Channel:</span> <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-900">#nibl</code></li>
                         <li><span class="font-semibold">Port:</span> <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-900">6697</code> (TLS, recommended) or <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-900">6667</code> (plain, only if TLS is unavailable)</li>
                     </ul>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Rizon's TLS certificate is self-signed; accept the prompt if your client asks.</p>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Rizon's TLS certificate is self-signed; accept the prompt if your client asks.</p>
                 </div>
 
                 <div class="py-3 first:pt-0 last:pb-0">
-                    <h4 class="font-semibold">Joining #nibl</h4>
+                    <h2 class="font-semibold">Joining #nibl</h2>
                     <pre class="mt-1 overflow-x-auto rounded-sm bg-gray-900 p-3 font-mono text-sm text-gray-100"><code>/server irc.rizon.net +6697<br>/join #nibl</code></pre>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Some clients use <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-900">/server irc.rizon.net 6697</code> instead.</p>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Some clients use <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-900">/server irc.rizon.net 6697</code> instead.</p>
                 </div>
 
                 <div class="py-3 first:pt-0 last:pb-0">
-                    <h4 class="font-semibold">Requesting packs (XDCC)</h4>
+                    <h2 class="font-semibold">Requesting packs (XDCC)</h2>
                     <p class="mt-1">Send a pack number to the bot that offers it:</p>
                     <pre class="mt-1 overflow-x-auto rounded-sm bg-gray-900 p-3 font-mono text-sm text-gray-100"><code>/msg BotName xdcc send #N</code></pre>
                     <p class="mt-2">Request several packs at once:</p>
                     <pre class="mt-1 overflow-x-auto rounded-sm bg-gray-900 p-3 font-mono text-sm text-gray-100"><code>/msg BotName xdcc batch N1,N2,N3</code></pre>
-                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Files are transferred over DCC. Most clients require <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-900">/dcc get</code> to accept an incoming transfer, or you can enable auto-accept.</p>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Files are transferred over DCC. Most clients require <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-900">/dcc get</code> to accept an incoming transfer, or you can enable auto-accept.</p>
                 </div>
             </div>
         </x-faq-item>

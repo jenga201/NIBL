@@ -14,6 +14,20 @@
   ::after {
     border-color: var(--color-gray-200);
   }
+
+  /* Native parts (select menus, scroll bars) follow the theme */
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
@@ -24,5 +38,76 @@
     background-size: 100% 100%;
     background-position: 50%;
     background-repeat: no-repeat;
+  }
+
+  /* The input fills the box, so the box shows the focus */
+  .search-box:focus-within {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
+
+  .site-news img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* Below 64rem (Tailwind lg) each pack is a card: filename on top, then bot, number,
+   size and the action. Outside @layer, so it wins over the cell utilities. */
+@media (max-width: 63.99rem) {
+  .pack-table,
+  .pack-table tbody {
+    display: block;
+  }
+
+  .pack-table colgroup,
+  .pack-table thead {
+    display: none;
+  }
+
+  .pack-table tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-top: 1px dashed var(--color-gray-200);
+    /* Long lists: the browser skips the cards that are not on the screen */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 6rem;
+  }
+
+  .dark .pack-table tr {
+    border-color: var(--color-gray-700);
+  }
+
+  .pack-table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0.875rem;
+  }
+
+  .pack-table .pack-name {
+    grid-column: 1 / -1;
+    order: -1;
+    font-size: 1rem;
+  }
+
+  .pack-table .pack-bot a {
+    padding-block: 0.375rem;
+  }
+
+  .pack-table .pack-number::before {
+    content: '#';
+  }
+
+  .pack-table .pack-actions {
+    grid-column: 4;
+  }
+
+  .pack-table .pack-command {
+    grid-column: 1 / -1;
   }
 }

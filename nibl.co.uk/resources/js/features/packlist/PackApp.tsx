@@ -9,6 +9,7 @@ import { InfinitePacksTable } from './InfinitePacksTable';
 import { KeysetPacksTable } from './KeysetPacksTable';
 import { PageSizeSelect } from './PageSizeSelect';
 import { SearchBox } from './SearchBox';
+import { SortSelect } from './SortSelect';
 import type { Pack, SortState } from './types';
 import { usePackListState } from './usePackListState';
 
@@ -107,7 +108,7 @@ export function PackApp({ botId, botName, batchEnabled }: Props) {
     return (
         <div className="pack-list">
             <SearchBox
-                heading={showBot ? 'Search in selected bot packs' : 'Search form'}
+                heading={showBot ? 'Search form' : 'Search in selected bot packs'}
                 value={query}
                 fuzzy={fuzzy}
                 onToggleFuzzy={toggleFuzzy}
@@ -116,15 +117,16 @@ export function PackApp({ botId, botName, batchEnabled }: Props) {
 
             {showPrompt ? (
                 <div className="my-4 bg-white rounded-sm shadow-sm p-4 text-center dark:bg-gray-800">
-                    <h3 className="text-2xl">Search for packs</h3>
+                    <h2 className="text-2xl">Search for packs</h2>
                     <p className="text-sm mt-2">Enter at least 3 characters to search across all bots.</p>
                 </div>
             ) : (
                 <>
                     <div className="flex flex-wrap items-center justify-between gap-2 my-4">
-                        <div className="flex items-center gap-3">
-                            <h3 className="font-bold text-2xl">{heading}</h3>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h2 className="font-bold text-2xl">{heading}</h2>
                             <PageSizeSelect value={pageSize} onChange={(value) => update({ pageSize: value, page: 1 })} />
+                            <SortSelect value={sortState} showBot={showBot} onChange={handleSortChange} />
                         </div>
                         <BatchControls
                             available={showBot ? true : batchEnabled}

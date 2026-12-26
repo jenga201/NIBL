@@ -22,7 +22,7 @@ export function CopyButton({ pack, botName }: Props) {
     return (
         <button
             type="button"
-            className="w-20 py-1 px-2 text-center whitespace-nowrap bg-gray-300 hover:bg-gray-200 dark:bg-gray-900 dark:hover:bg-gray-800"
+            className="w-20 max-lg:min-h-11 py-1 px-2 text-center whitespace-nowrap bg-gray-300 hover:bg-gray-200 dark:bg-gray-900 dark:hover:bg-gray-800"
             onClick={handleCopy}
         >
             {copied ? 'Copied' : 'Copy'}

@@ -26,7 +26,7 @@ export function BatchControls({
             <button
                 type="button"
                 onClick={onEnable}
-                className="py-1 px-2 bg-gray-800 hover:bg-gray-700 text-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800"
+                className="max-lg:min-h-11 py-1 px-2 bg-gray-800 hover:bg-gray-700 text-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800"
             >
                 Enable batch mode
             </button>
@@ -34,25 +34,25 @@ export function BatchControls({
     }
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
             <button
                 type="button"
                 onClick={onDisable}
-                className="py-1 px-2 border border-gray-800 hover:bg-gray-700 text-gray-700 hover:text-gray-100 dark:text-gray-300 dark:hover:text-gray-200"
+                className="max-lg:min-h-11 py-1 px-2 border border-gray-800 hover:bg-gray-700 text-gray-700 hover:text-gray-100 dark:text-gray-300 dark:hover:text-gray-200"
             >
                 Disable batch mode
             </button>
             <button
                 type="button"
                 onClick={onClear}
-                className="py-1 px-2 border border-gray-800 hover:bg-gray-700 text-gray-700 hover:text-gray-100 dark:text-gray-300 dark:hover:text-gray-200"
+                className="max-lg:min-h-11 py-1 px-2 border border-gray-800 hover:bg-gray-700 text-gray-700 hover:text-gray-100 dark:text-gray-300 dark:hover:text-gray-200"
             >
                 Clear selected
             </button>
             <button
                 type="button"
                 onClick={onCopy}
-                className="py-1 px-2 bg-gray-800 hover:bg-gray-700 text-gray-700 hover:text-gray-100 dark:text-gray-300 dark:hover:text-gray-200"
+                className="max-lg:min-h-11 py-1 px-2 bg-gray-800 hover:bg-gray-700 text-gray-100 dark:bg-gray-900 dark:hover:bg-gray-800"
             >
                 Copy selected{selectedCount > 0 ? ` (${selectedCount})` : ''}
             </button>

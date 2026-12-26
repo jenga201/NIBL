@@ -22,10 +22,10 @@ export function SearchBox({ heading, value, fuzzy, onToggleFuzzy, onSubmit }: Pr
 
     return (
         <div className="my-4 bg-white rounded-sm shadow-sm p-4 dark:bg-gray-800">
-            <h3 className="font-bold text-xl">{heading}</h3>
+            <h2 className="font-bold text-xl">{heading}</h2>
             <form
                 onSubmit={handleSubmit}
-                className="w-full mt-2 h-10 pl-3 pr-2 bg-white border rounded-sm flex justify-between items-center relative dark:bg-gray-900 dark:border-gray-900"
+                className="search-box w-full mt-2 h-11 pl-3 pr-2 bg-white border rounded-sm flex justify-between items-center relative dark:bg-gray-900 dark:border-gray-900"
             >
                 <label htmlFor="pack-search-input" className="sr-only">
                     Search input
@@ -39,9 +39,9 @@ export function SearchBox({ heading, value, fuzzy, onToggleFuzzy, onSubmit }: Pr
                     maxLength={250}
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
-                    className="appearance-none w-full outline-none focus:outline-none dark:bg-gray-900"
+                    className="appearance-none w-full outline-none dark:bg-gray-900"
                 />
-                <button type="submit" className="ml-1 outline-none focus:outline-none" aria-label="Search">
+                <button type="submit" className="ml-1 p-1" aria-label="Search">
                     <svg
                         fill="none"
                         stroke="currentColor"
@@ -55,12 +55,12 @@ export function SearchBox({ heading, value, fuzzy, onToggleFuzzy, onSubmit }: Pr
                     </svg>
                 </button>
             </form>
-            <label className="mt-2 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <label className="mt-2 inline-flex min-h-6 items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                 <input
                     type="checkbox"
                     checked={fuzzy}
                     onChange={(event) => onToggleFuzzy(event.target.checked)}
-                    className="form-tick appearance-none h-5 w-5 border border-gray-300 rounded checked:bg-blue-600 checked:border-transparent focus:outline-none dark:border-gray-600 dark:bg-gray-600"
+                    className="form-tick appearance-none h-5 w-5 border border-gray-300 rounded checked:bg-blue-600 checked:border-transparent dark:border-gray-600 dark:bg-gray-600"
                 />
                 Fuzzy search
             </label>

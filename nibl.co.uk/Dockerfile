@@ -34,7 +34,7 @@ RUN apt-get update \
         pcntl \
     && pecl install apcu \
     && docker-php-ext-enable apcu \
-    && a2enmod rewrite remoteip \
+    && a2enmod rewrite remoteip headers \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

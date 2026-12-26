@@ -57,9 +57,7 @@ export function buildColumns({
             cell: (info) => {
                 const name = info.getValue();
                 return (
-                    <span className="block truncate" title={name}>
-                        {name}
-                    </span>
+                    <span className="block wrap-anywhere">{name}</span>
                 );
             },
         }),
@@ -75,10 +73,10 @@ export function buildColumns({
                     <div className="flex items-center justify-center gap-2">
                         {!batchMode && <CopyButton pack={pack} botName={botNameFor(pack)} />}
                         {batchMode && canBatch && (
-                            <label className="flex items-center space-x-2">
+                            <label className="flex max-lg:min-h-11 items-center space-x-2">
                                 <input
                                     type="checkbox"
-                                    className="form-tick appearance-none h-5 w-5 border border-gray-300 rounded checked:bg-blue-600 checked:border-transparent focus:outline-none dark:border-gray-600 dark:bg-gray-600"
+                                    className="form-tick appearance-none h-5 w-5 border border-gray-300 rounded checked:bg-blue-600 checked:border-transparent dark:border-gray-600 dark:bg-gray-600"
                                     checked={isSelected(pack)}
                                     onChange={(event) => onToggleSelect(pack, event.target.checked)}
                                 />

@@ -25,7 +25,7 @@ export function PageSizeSelect({ value, onChange }: Props) {
             <select
                 value={String(value)}
                 onChange={handleChange}
-                className="py-1 px-2 border bg-white dark:bg-gray-900 dark:border-gray-700"
+                className="max-lg:min-h-11 py-1 px-2 border bg-white dark:bg-gray-900 dark:border-gray-700"
             >
                 {OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
