@@ -86,6 +86,7 @@ The sync job runs every minute. When packs changed, it sends `PacksUpdated` thro
 | The browser is connected, but the table never changes | An event with `broadcastAs()` needs a dot in the listener: `echo:packs,.PacksUpdated`. Without the dot nothing matches, and there is no error |
 | Two addresses for Reverb | `REVERB_HOST`, `_PORT`, `_SCHEME` are for the browser. `REVERB_PUBLISH_*` are for the app inside Docker (`reverb:8080`) |
 | `Laravel Echo cannot be found` on a page without JavaScript | Livewire adds its script to every page that shows a Livewire component. Such pages must include plain Blade instead |
+| The newest row is hidden | A `sticky` table header inside `overflow-x-auto` covers the first row |
 | Cache headers contradict each other | Livewire pages need `no-store`. `SetHttpCacheHeaders` leaves them alone |
 
 ## Tests
@@ -105,6 +106,7 @@ docker run --rm -e APP_ENV=testing -e APP_KEY=base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM
 ```
 
 - It tests the last commit, not uncommitted changes. The key above is a test value.
+- Create the `var` folders before `package:discover`, or it fails.
 - The cookies `nibl_view`, `nibl_js` and `theme` are not encrypted. In a test use `withUnencryptedCookie`.
 - The browser test in `tests/e2e/` needs a running development site. Set its address in `playwright.config.mjs` and `live-updates.spec.mjs`.
 
