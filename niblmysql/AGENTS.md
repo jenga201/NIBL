@@ -7,4 +7,5 @@ How to run, restore and back up: [README.md](README.md).
   add schema files here.
 - `bootstrap.sh` creates and updates the app user from the shared `.env`. Apps never use root.
 - `backup.sh restore` overwrites every database. Never run it without an explicit request.
-- Never commit a dump or real user data.
+- Never commit a dump or real user data. `updatepacklist_bots.sql` is the one exception: it
+  holds only the bot list.

@@ -62,8 +62,17 @@ Do not use a single quote in the passwords: `bootstrap.sh` puts them in SQL stri
 ./backup.sh list       # list available backups
 ```
 
-Add `-f`/`--force` to skip confirmation prompts. The `init` command does not work at the
-moment: it needs a `schema.sql` that is no longer in the repository.
+Add `-f`/`--force` to skip confirmation prompts.
+
+## Bot list
+
+`updatepacklist_bots.sql` keeps the XDCC bots and pack list links from 2022-10-14, so they
+do not have to be configured again. Import it after the migrations, from the repo root. It
+adds missing bots and does not change bots that are already there:
+
+```bash
+docker compose exec -T niblmysql sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD exec mysql -uroot --socket=/tmp/mysql.sock ooinuza' < niblmysql/updatepacklist_bots.sql
+```
 
 ## Notes
 

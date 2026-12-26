@@ -6,7 +6,6 @@
 #   dump             Dump ALL databases to backup/all-databases-<timestamp>.sql.gz
 #                    (keeps the newest 7, prunes older automatically)
 #   restore [file]   Restore from a backup (interactive picker when file omitted)
-#   init             Import schema.sql + data.sql into the 'ooinuza' database
 #   list             List available backups
 #   (no argument)    Interactive menu
 #
@@ -30,7 +29,7 @@ die()  { echo "ERROR: $*" >&2; exit 1; }
 info() { echo "==> $*"; }
 
 usage() {
-  sed -n '3,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '3,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 require_container() {
@@ -115,39 +114,20 @@ do_restore() {
   info "Restore complete."
 }
 
-do_init() {
-  require_container
-  local schema="$SCRIPT_DIR/schema.sql" data="$SCRIPT_DIR/data.sql"
-  if [ ! -f "$schema" ]; then die "Missing $schema"; fi
-  if [ ! -f "$data" ]; then die "Missing $data"; fi
-  echo
-  echo "This imports schema.sql + data.sql into database 'ooinuza'."
-  echo "Existing tables in 'ooinuza' will be DROPPED and recreated."
-  confirm "Continue with init import?"
-  info "Importing schema.sql ..."
-  mysql_exec < "$schema"
-  info "Importing data.sql ..."
-  mysql_exec < "$data"
-  info "Init import complete. Summary:"
-  mysql_exec -e "SELECT COUNT(*) AS tables_in_ooinuza FROM information_schema.tables WHERE table_schema='ooinuza';"
-}
-
 menu() {
   while true; do
     echo
     echo "niblmysql backup tool (container: $CONTAINER)"
     echo "  1) dump    - dump all databases into backup/"
     echo "  2) restore - restore from a backup file"
-    echo "  3) init    - import schema.sql + data.sql into 'ooinuza'"
-    echo "  4) list    - list available backups"
+    echo "  3) list    - list available backups"
     echo "  q) quit"
     local c
     read -r -p "Choice: " c || exit 0
     case "$c" in
       1) ( do_dump )    || true ;;
       2) ( do_restore ) || true ;;
-      3) ( do_init )    || true ;;
-      4) ( do_list )    || true ;;
+      3) ( do_list )    || true ;;
       q|Q) exit 0 ;;
       *) echo "Invalid choice." ;;
     esac
@@ -169,7 +149,6 @@ set -- "${args[@]}"
 case "${1:-}" in
   dump)    do_dump ;;
   restore) do_restore "${2:-}" ;;
-  init)    do_init ;;
   list)    do_list ;;
   "")      menu ;;
   *)       usage; exit 1 ;;
