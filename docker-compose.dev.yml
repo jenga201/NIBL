@@ -1,0 +1,35 @@
+# Local development overlay. Not used in production (nibl.sh loads only
+# docker-compose.yml).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+#
+# Site:       http://127.0.0.1:8080
+# WebSockets: http://127.0.0.1:8081 (paths /app and /apps/)
+# Browser address, through Nginx Proxy Manager: https://nibl.local.koaen.com
+
+services:
+  niblcouk:
+    environment:
+      APP_URL: https://nibl.local.koaen.com
+      REVERB_HOST: nibl.local.koaen.com
+      REVERB_PORT: "443"
+      REVERB_SCHEME: https
+    ports:
+      - "${DEV_BIND:-127.0.0.1}:${WEB_HTTP_PORT:-8080}:80"
+
+  reverb:
+    environment:
+      REVERB_HOST: nibl.local.koaen.com
+      REVERB_PORT: "443"
+      REVERB_SCHEME: https
+    ports:
+      - "${DEV_BIND:-127.0.0.1}:${REVERB_HTTP_PORT:-8081}:8080"
+
+  # Connects to the live IRC network. Start only on purpose: --profile irc
+  niblirc:
+    profiles: [irc]
+
+  # Requests real Let's Encrypt certificates for nibl.co.uk on start.
+  # Start only on purpose: --profile swag
+  swag:
+    profiles: [swag]
