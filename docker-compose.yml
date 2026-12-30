@@ -40,7 +40,7 @@ services:
     build:
       context: ./niblirc
       dockerfile: Dockerfile
-    image: niblirc
+    image: ghcr.io/jenga201/nibl-irc:latest
     container_name: niblirc
     user: "1000:1000"
     restart: unless-stopped
@@ -90,7 +90,7 @@ services:
     build:
       context: ./nibl.co.uk
       dockerfile: Dockerfile
-    image: niblcouk
+    image: ghcr.io/jenga201/niblcouk:latest
     container_name: niblcouk
     init: true
     working_dir: /var/www/html
@@ -221,7 +221,7 @@ services:
       - appnet
 
   niblscheduler:
-    image: niblcouk
+    image: ghcr.io/jenga201/niblcouk:latest
     container_name: niblscheduler
     init: true
     command: ["/var/www/html/etc/docker/start-scheduler"]
@@ -301,7 +301,7 @@ services:
       - appnet
 
   reverb:
-    image: niblcouk
+    image: ghcr.io/jenga201/niblcouk:latest
     container_name: niblreverb
     init: true
     command: ["php", "artisan", "reverb:start"]

@@ -147,3 +147,26 @@ database. Exit with `exit` or `Ctrl+D`.
 - `php artisan migrate --force` is idempotent (Laravel records applied migrations
   in `ooinuza.migrations`); guarded migrations adopt an existing DB without
   re-creating anything.
+
+## update.sh — unattended update
+
+`update.sh` runs on the host itself, for example from a schedule:
+
+```bash
+bash /opt/NIBL/scripts/update.sh
+```
+
+1. Dumps the database and remembers the running images.
+2. Takes the newest `main` and the newest images. GitHub builds the website and the bot
+   (`.github/workflows/images.yml`), so the host builds nothing.
+3. Migrates, restarts what changed, waits until every container is healthy, and checks the
+   home page, `/api/bots`, `/api/latest` and `/api/search` through the proxy of the host.
+
+If a step or a check fails, the old code and the old images come back. After a new migration
+nothing is put back: the script names the dump, and a person decides.
+
+The last lines start with `update:` and say what changed (`UPDATED`), or `PUT BACK`,
+`NEW MIGRATION` or `BROKEN`. The exit code is 0 or 1.
+
+The copy of the old search index, `data/meilisearch.previous`, and a failed one,
+`data/meilisearch.failed`, stay until the next run needs the name.
