@@ -65,17 +65,23 @@ do_list() {
 do_dump() {
   require_container
   mkdir -p "$BACKUP_DIR"
-  local ts file
+  local ts file part
   ts="$(date +%Y%m%d-%H%M%S)"
   file="$BACKUP_DIR/all-databases-$ts.sql.gz"
+  part="$file.part"
   info "Dumping all databases from '$CONTAINER' ..."
   if ! docker exec -e MYSQL_SOCKET="$MYSQL_SOCKET" "$CONTAINER" sh -c \
       'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysqldump -uroot --socket="$MYSQL_SOCKET" --all-databases --single-transaction --routines --triggers --events' \
-      | gzip > "$file"; then
-    rm -f "$file"
+      | gzip > "$part"; then
+    rm -f "$part"
     die "Dump failed."
   fi
-  if [ ! -s "$file" ]; then rm -f "$file"; die "Dump failed (empty output)."; fi
+  # mysqldump writes this line last, so a cut dump cannot pass and never prunes a good one.
+  if ! gzip -dc "$part" | tail -n 1 | grep -q '^-- Dump completed'; then
+    rm -f "$part"
+    die "Dump failed (not complete)."
+  fi
+  mv "$part" "$file"
   info "Created $file ($(du -h "$file" | cut -f1))"
   # Prune: keep only the newest $KEEP_BACKUPS dumps.
   local old
