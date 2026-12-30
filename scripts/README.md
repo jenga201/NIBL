@@ -159,13 +159,20 @@ bash /opt/NIBL/scripts/update.sh
 1. Dumps the database and remembers the running images.
 2. Takes the newest `main` and the newest images. GitHub builds the website and the bot
    (`.github/workflows/images.yml`), so the host builds nothing.
-3. Migrates, restarts what changed, waits until every container is healthy, and checks the
-   home page, `/api/bots`, `/api/latest` and `/api/search` through the proxy of the host.
+3. Starts a new website next to the live one, as `nibl-next`, and checks its home page,
+   `/api/bots`, `/api/latest` and `/api/search`. Visitors do not see it. If a check fails, the
+   update stops here and the live site was not touched (`NOT TOUCHED`).
+4. Migrates, lets `nibl-next` serve the visitors, and restarts what changed. SWAG goes last.
+5. Waits until every container is healthy, and checks the same pages through SWAG.
 
-If a step or a check fails, the old code and the old images come back. After a new migration
+A new website interrupts the site for less than a second. A new version of SWAG or MySQL
+interrupts it until that container runs again. With a new migration, step 3 follows the
+migration, because the website migrates at its start.
+
+If a later step or check fails, the old code and the old images come back. After a new migration
 nothing is put back: the script names the dump, and a person decides.
 
-The last lines start with `update:` and say what changed (`UPDATED`), or `PUT BACK`,
+The last lines start with `update:` and say what changed (`UPDATED`), or `NOT TOUCHED`, `PUT BACK`,
 `NEW MIGRATION` or `BROKEN`. The exit code is 0 or 1.
 
 The copy of the old search index, `data/meilisearch.previous`, and a failed one,
