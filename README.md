@@ -115,7 +115,9 @@ bash scripts/nibl.sh
 ```
 
 opens a small menu — pick **Deploy** (full pipeline), **Rebuild** (pull + build +
-migrate/sync), **Logs** (`docker compose logs -f`) and others. See
+migrate/sync), **Logs** (`docker compose logs -f`) and others. For updates from a
+schedule, `scripts/update.sh` takes the images that GitHub builds, tests them, and puts the old
+version back if a check fails. See
 [`scripts/README.md`](scripts/README.md) for the full procedure.
 
 ## Sub-projects
