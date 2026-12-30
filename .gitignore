@@ -49,7 +49,8 @@ logs-export/
 data/niblmysql/
 data/nibl.co.uk/
 data/niblirc/
-data/meilisearch/
+data/meilisearch*/
+data/update/
 data/redis/
 
 # swag's /config lives under data/swag/ and is regenerated on container init;
