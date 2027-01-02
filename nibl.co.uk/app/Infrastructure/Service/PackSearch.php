@@ -71,11 +71,16 @@ final class PackSearch
     // ------------------------------------------------------------------
 
     /**
-     * Cursor (keyset) pagination for a bot's pack list or a search across
-     * packs. The cursor encodes the boundary (sort value + id) of the previous
-     * page; a deep page seeks from there instead of skipping O(offset).
-     * Meilisearch serves the search + sort via a range filter; the Eloquent
-     * fallback mirrors it on MySQL.
+     * Cursor pagination for a bot's pack list or a search across packs. The
+     * cursor encodes the boundary (sort value + id) of the previous page; a
+     * deep page seeks from there instead of skipping O(offset). Meilisearch
+     * serves the list via a range filter; the Eloquent fallback mirrors it on
+     * MySQL.
+     *
+     * A Meilisearch search with a query is the exception: it puts the best
+     * matches first and applies the sort only between equally good ones, so a
+     * sort value does not mark a place in the results. There the cursor holds
+     * the offset of the page instead.
      *
      * $botId === null → search across all active bots (query required).
      * $botId !== null → one bot's packs (query optional; search-in-bot).
@@ -93,6 +98,10 @@ final class PackSearch
             }
             $withBot = $botId === null;
 
+            if ($query !== '') {
+                return $this->meiliRankedPage($filters, $query, $sort, $direction, $size, $cursor, $withBot);
+            }
+
             return $cursor === 'last'
                 ? $this->meiliLastPage($filters, $query, $sort, $direction, $size, $withBot)
                 : $this->meiliKeysetPage($filters, $query, $sort, $direction, $size, $cursor, $withBot);
@@ -101,6 +110,59 @@ final class PackSearch
         return $cursor === 'last'
             ? $this->eloquentLastPage($botId, $query, $sort, $direction, $size, $episodeNumber)
             : $this->eloquentKeysetPage($botId, $query, $sort, $direction, $size, $cursor, $episodeNumber);
+    }
+
+    /**
+     * One page of a search with a query, in Meilisearch's own order. The cursor
+     * is opaque to callers, like the keyset one, but holds an offset.
+     */
+    private function meiliRankedPage(array $filters, string $query, string $sort, string $direction, int $size, ?string $cursor, bool $withBot): array
+    {
+        $dir = strtolower($direction) !== 'desc' ? 'asc' : 'desc';
+        $fetch = fn (int $offset) => $this->meiliSearch($query, [
+            'filter' => $filters,
+            'sort' => [$sort.':'.$dir, 'id:'.$dir],
+            'offset' => $offset,
+            'limit' => $size,
+        ]);
+
+        $offset = $cursor === 'last' ? 0 : $this->cursorOffset($cursor, $sort, $dir);
+        $result = $fetch($offset);
+        $total = (int) $result->getEstimatedTotalHits();
+
+        // "Last", or a cursor past the end because the results shrank.
+        $lastOffset = $total > 0 ? intdiv($total - 1, $size) * $size : 0;
+        if ($cursor === 'last' ? $lastOffset > 0 : $offset > $lastOffset) {
+            $offset = $lastOffset;
+            $result = $fetch($offset);
+        }
+
+        return [
+            'packs' => $this->hydrateAll($result->getHits(), $withBot),
+            'total' => $total,
+            'next' => $offset + $size < $total
+                ? $this->encodeCursor($sort, $direction, 'offset', $offset + $size, 0)
+                : null,
+            'prev' => $offset > 0
+                ? $this->encodeCursor($sort, $direction, 'offset', max(0, $offset - $size), 0)
+                : null,
+        ];
+    }
+
+    /** The offset in a search cursor; 0 (first page) for a cursor of another kind or sort. */
+    private function cursorOffset(?string $cursor, string $sort, string $dir): int
+    {
+        $decoded = $cursor === null ? null : $this->decodeCursor($cursor);
+
+        if ($decoded === null
+            || ($decoded['o'] ?? null) !== 'offset'
+            || ($decoded['k'] ?? null) !== $sort
+            || ($decoded['d'] ?? null) !== $dir
+            || ! is_int($decoded['v'])) {
+            return 0;
+        }
+
+        return max(0, $decoded['v']);
     }
 
     private function meiliLastPage(array $filters, string $query, string $sort, string $direction, int $size, bool $withBot): array
@@ -207,15 +269,18 @@ final class PackSearch
         }
 
         $boundary = $this->decodeCursor($cursor);
-        if ($boundary === null) {
+        if ($boundary === null || ($boundary['o'] ?? null) === 'offset') {
             return $this->eloquentKeysetPage($botId, $query, $sort, $direction, $size, null, $episodeNumber);
         }
 
         $forward = ($boundary['o'] ?? 'after') === 'after';
         $rows = $this->keysetQuery($builder, $column, $asc, $forward, $boundary['v'], (int) $boundary['i'], $size + 1);
 
+        // The extra row is the one farthest from the boundary: cut it off
+        // before a backward page is put back in display order.
         $hasMore = $rows->count() > $size;
-        $rows = $rows->slice(0, $size)->values();
+        $rows = $rows->slice(0, $size);
+        $rows = ($forward ? $rows : $rows->reverse())->values();
         $first = $rows->first();
         $last = $rows->last();
 
@@ -266,7 +331,7 @@ final class PackSearch
         }
 
         $boundary = $this->decodeCursor($cursor);
-        if ($boundary === null) {
+        if ($boundary === null || ($boundary['o'] ?? null) === 'offset') {
             return $this->meiliKeysetPage($filters, $query, $sort, $direction, $size, null, $withBot);
         }
 
@@ -274,18 +339,20 @@ final class PackSearch
         $result = $this->meiliKeysetSearch($filters, $query, $sort, $dir, $asc, $forward, $boundary['v'], (int) $boundary['i'], $size + 1);
         $hits = $result->getHits();
 
+        // The extra hit is the one farthest from the boundary: cut it off
+        // before a backward page is put back in display order.
+        $hasMore = count($hits) > $size;
+        $hits = array_slice($hits, 0, $size);
         if (! $forward) {
             $hits = array_reverse($hits);
         }
 
-        $hasMore = count($hits) > $size;
-        $hits = array_slice($hits, 0, $size);
         $first = $hits === [] ? null : $hits[0];
         $last = $hits === [] ? null : $hits[count($hits) - 1];
 
         return [
             'packs' => $this->hydrateAll($hits, $withBot),
-            'total' => (int) $result->getEstimatedTotalHits(),
+            'total' => $this->meiliCount($filters, $query),
             'next' => $forward
                 ? ($hasMore && $last !== null ? $this->encodeCursor($sort, $direction, 'after', $last[$sort], (int) $last['id']) : null)
                 : ($last !== null ? $this->encodeCursor($sort, $direction, 'after', $last[$sort], (int) $last['id']) : null),
@@ -293,6 +360,16 @@ final class PackSearch
                 ? ($first !== null ? $this->encodeCursor($sort, $direction, 'before', $first[$sort], (int) $first['id']) : null)
                 : ($hasMore && $first !== null ? $this->encodeCursor($sort, $direction, 'before', $first[$sort], (int) $first['id']) : null),
         ];
+    }
+
+    /** All hits of a list. The range filter of a keyset page would count only the rest. */
+    private function meiliCount(array $filters, string $query): int
+    {
+        return (int) $this->meiliSearch($query, [
+            'filter' => $filters,
+            'limit' => 1,
+            'attributesToRetrieve' => ['id'],
+        ])->getEstimatedTotalHits();
     }
 
     private function meiliKeysetSearch(array $filters, string $query, string $sort, string $dir, bool $asc, bool $forward, $value, int $id, int $limit)
@@ -350,13 +427,14 @@ final class PackSearch
         return collect($hits)->map(fn (array $hit) => $this->hydrate($hit, $withBot))->values();
     }
 
+    /** Rows from the boundary outwards, nearest first: a backward page comes back reversed. */
     private function keysetQuery($query, string $column, bool $asc, bool $forward, $value, int $id, int $limit): Collection
     {
         $cmp = ($forward === $asc) ? '>' : '<';
         $natural = $asc ? 'asc' : 'desc';
         $fetch = $forward ? $natural : ($asc ? 'desc' : 'asc');
 
-        $rows = (clone $query)
+        return (clone $query)
             ->where(function ($q) use ($column, $cmp, $value, $id) {
                 $q->where($column, $cmp, $value)
                   ->orWhere(function ($q2) use ($column, $value, $cmp, $id) {
@@ -367,8 +445,6 @@ final class PackSearch
             ->orderBy('id', $fetch)
             ->limit($limit)
             ->get();
-
-        return $forward ? $rows : $rows->reverse()->values();
     }
 
     private function encodeCursor(string $sort, string $direction, string $op, $value, int $id): ?string
