@@ -40,7 +40,7 @@ App-specific settings live in `config/nibl.php` and `config/meili.php`; sessions
 
 ## JSON API
 
-The site serves the NIBL bot/pack API directly from the `ooinuza` database — it replaces the old `api.nibl.co.uk` service. Routes live in `routes/api.php` (mounted under the `/api` prefix). Pack listing and search endpoints return `{"data": [...]}` plus `meta` of the form `{"total", "per_page", "next", "prev"}` — **keyset (cursor) pagination**, not offset page numbers.
+The site serves the NIBL bot/pack API directly from the `ooinuza` database — it replaces the old `api.nibl.co.uk` service. Routes live in `routes/api.php` (mounted under the `/api` prefix). Pack listing and search endpoints return `{"data": [...]}` plus `meta` of the form `{"total", "per_page", "next", "prev"}` — **cursor pagination**, not page numbers. Lists page by keyset. A typo-tolerant search puts the best matches first and sorts only within equally good ones, so its cursor holds an offset.
 
 Pack listings and search (`/api/packs/{botId}/page`, `/api/search/page`, `/api/search/{botId}/page`) are served from **Meilisearch** (`App\Infrastructure\Service\PackSearch`); MySQL remains the system of record and the `meilisearch:sync` worker (minute scheduler) re-indexes active bots only. Offline and `informative = 1` bots are excluded everywhere (`Bot::scopeActive()`); `/api/bots`, `/api/packs/{botId}` and the unpaginated searches read SQL.
 
@@ -52,11 +52,11 @@ Pack listings and search (`/api/packs/{botId}/page`, `/api/search/page`, `/api/s
 | `GET /api/packs/{botId}/page` | Keyset-paged bot packs (`cursor`, `size`, `sort`, `direction`, `episode_number`) |
 | `GET /api/latest` | Latest packs, newest first (`size`, default 50) |
 | `GET /api/search` | Search all packs — unpaginated (`query` required) |
-| `GET /api/search/page` | Keyset-paged search (`query`, `cursor`, `size`, `sort`, `direction`) |
+| `GET /api/search/page` | Cursor-paged search (`query`, `cursor`, `size`, `sort`, `direction`) |
 | `GET /api/search/{botId}` | Search within one bot — unpaginated |
-| `GET /api/search/{botId}/page` | Keyset-paged search within one bot |
+| `GET /api/search/{botId}/page` | Cursor-paged search within one bot |
 
-`sort` accepts `name`, `number`, `size`, `sizekbits`, `episode_number`, `last_modified`, `bot_id` and `id`; `direction` accepts `asc`/`desc`. To page, pass the opaque `cursor` from `meta.next`/`meta.prev` back as `cursor`; omit it for the first page and pass `cursor=last` for the final page (`size` default 50, max 1000). Search is tokenized and typo-tolerant (Meilisearch); `meta.total` is an estimate, not an exact count.
+`sort` accepts `name`, `number`, `size`, `sizekbits`, `episode_number`, `last_modified`, `bot_id` and `id`; `direction` accepts `asc`/`desc`. To page, pass the opaque `cursor` from `meta.next`/`meta.prev` back as `cursor`; omit it for the first page and pass `cursor=last` for the final page (`size` default 50, max 1000). Search is tokenized and typo-tolerant (Meilisearch); `meta.total` counts the whole list, the same on every page; for a search it is an estimate.
 
 ## Updating dependencies
 
